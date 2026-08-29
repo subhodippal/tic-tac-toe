@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#101423">
 <meta name="description" content="Multiplayer tic tac toe. Share a room code, play anywhere.">
-<title>TRIO — multiplayer tic tac toe</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101423'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='system-ui,sans-serif' font-size='38' font-weight='800'%3E%3Ctspan fill='%23FFC15E'%3EX%3C/tspan%3E%3Ctspan fill='%23B98CFF'%3EO%3C/tspan%3E%3C/text%3E%3C/svg%3E">
+<title>XO — multiplayer tic tac toe</title>
 <style>
 /* ── tokens ───────────────────────────────────────────────── */
 :root{
@@ -82,11 +83,12 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 
 /* ── wordmark ─────────────────────────────────────────────── */
 .brand{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px}
-.wordmark{
-  display:flex;align-items:center;gap:2px;
-  font-weight:800;font-size:40px;letter-spacing:-.03em;line-height:1;
+.name{
+  margin:0;text-align:center;line-height:1;
+  font-weight:800;font-size:58px;letter-spacing:-.02em;
 }
-.wordmark .glyph{width:34px;height:34px;margin:0 1px}
+.name .lx{color:var(--mark-x)}
+.name .lo{color:var(--mark-o)}
 .tag{font-size:12.5px;color:var(--dust);letter-spacing:.14em;text-transform:uppercase;font-weight:600}
 
 /* ── surfaces ─────────────────────────────────────────────── */
@@ -147,6 +149,9 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 }
 .ticket .hint{font-size:12px;color:var(--dust);margin-top:8px}
 
+.rule{display:flex;align-items:center;gap:12px;color:var(--dust);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--edge)}
+
 .row{display:flex;gap:10px}
 .row>*{flex:1}
 .stack{display:flex;flex-direction:column;gap:10px}
@@ -185,6 +190,7 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
   aspect-ratio:1;width:100%;
   padding:10px;border-radius:var(--r-lg);
   background:var(--slab);border:1px solid var(--edge);
+  transition:border-color .3s ease, box-shadow .3s ease;
 }
 .cell{
   position:relative;border-radius:14px;background:var(--well);
@@ -193,8 +199,12 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
   transition:background .18s ease, border-color .18s ease, transform .12s ease;
 }
 .cell:active{transform:scale(.97)}
+.board.turn-x{--turn:var(--mark-x)}
+.board.turn-o{--turn:var(--mark-o)}
+.board.live{border-color:var(--turn);box-shadow:0 0 30px -10px var(--turn)}
+.board.locked .cell.open{opacity:.38}
 .cell.open:hover{filter:brightness(1.14)}
-.cell.hot{border-color:rgba(255,193,94,.35)}
+.cell.hot{border-color:var(--turn);background:color-mix(in srgb, var(--turn) 9%, var(--well))}
 .cell.dim{opacity:.42}
 .cell:focus-visible{outline:2px solid var(--mark-o);outline-offset:2px}
 .mark{width:72%;height:72%;fill:none;stroke-linecap:round;stroke-width:11}
@@ -255,6 +265,25 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
   border:1px solid rgba(255,122,133,.28);border-radius:var(--r-sm);
   padding:11px 13px;line-height:1.45;
 }
+.veil{
+  position:fixed;inset:0;z-index:80;background:rgba(6,9,20,.66);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;padding:22px;
+  animation:fade .18s ease both;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%;max-width:340px;
+  background:linear-gradient(180deg,var(--slab-2),var(--slab));
+  border:1px solid var(--edge);border-radius:var(--r-lg);
+  padding:22px;display:flex;flex-direction:column;gap:8px;
+  box-shadow:0 22px 60px var(--shadow);
+  animation:rise .24s cubic-bezier(.2,.8,.3,1) both;
+}
+.modal h3{margin:0;font-size:18px;letter-spacing:-.015em}
+.modal p{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--dust)}
+.btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+
 .hidden{display:none !important}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .iconbtn{
@@ -286,17 +315,21 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 <body>
 <button class="themebtn" id="btnTheme" aria-label="Switch theme" title="Switch theme"></button>
 
+<div class="veil hidden" id="veil" role="dialog" aria-modal="true" aria-labelledby="veilTitle">
+  <div class="modal">
+    <h3 id="veilTitle">End this game?</h3>
+    <p id="veilBody">You'll lose the current board and the score for this session.</p>
+    <button class="btn primary" id="btnStay">Keep playing</button>
+    <button class="btn danger slim" id="btnQuit">End game</button>
+  </div>
+</div>
+
 <div class="shell">
 
   <!-- ══ MENU ══ -->
   <section class="screen on" id="s-menu">
     <div class="brand">
-      <div class="wordmark">
-        <span>TRI</span>
-        <svg class="glyph" viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="30" fill="none" stroke="#B98CFF" stroke-width="13"/>
-        </svg>
-      </div>
+      <h1 class="name"><span class="lx">X</span><span class="lo">O</span></h1>
       <div class="tag">Tic tac toe · multiplayer</div>
     </div>
 
@@ -305,9 +338,9 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
       <input class="field" id="nameIn" maxlength="12" placeholder="Your name (optional)" autocomplete="nickname">
       <button class="btn primary" id="btnCreate">Start a room</button>
       <button class="btn violet" id="btnJoinScreen">Join with a code</button>
+      <div class="rule"><span>or</span></div>
+      <button class="btn green" id="btnLocal">Play with Bot</button>
     </div>
-
-    <button class="btn green" id="btnLocal">Play solo</button>
     <div class="note">Made with <span class="heart">❤</span> by Subho</div>
   </section>
 
@@ -652,6 +685,12 @@ function enterGame(){
   render();
 }
 
+// what to call the other side, in prose
+function them(){
+  if(isBot) return "Bot";
+  return (oppName && oppName !== "Friend") ? oppName : "Opponent";
+}
+
 function paintNames(){
   if(isBot){
     $("#nameX").textContent = "You";
@@ -718,12 +757,7 @@ function announceIfOver(){
 /* ═══ BOT ═══════════════════════════════════════════════════
    Perfect minimax, with a small slip chance so it's beatable.
    ═══════════════════════════════════════════════════════════ */
-const SOLO_LABELS = [
-  "Play solo", "Play vs computer", "Play with a bot",
-  "Play alone", "Take on the bot", "Play against AI"
-];
 const pick = a => a[Math.floor(Math.random()*a.length)];
-function rollSoloLabel(){ $("#btnLocal").textContent = pick(SOLO_LABELS); }
 
 function outcome(bd){
   for(const [a,b,c] of LINES) if(bd[a] && bd[a] === bd[b] && bd[a] === bd[c]) return bd[a];
@@ -795,6 +829,11 @@ function render(){
   if(!G) return;
   const myTurn = isBot ? G.turn === "X" : isLocal ? true : (G.turn === mySymbol && conn);
   const cells = boardEl.children;
+  const active = !G.over && (isLocal || conn);
+  boardEl.classList.toggle("turn-x", G.turn === "X");
+  boardEl.classList.toggle("turn-o", G.turn === "O");
+  boardEl.classList.toggle("live", active && myTurn);
+  boardEl.classList.toggle("locked", active && !myTurn);
 
   for(let i = 0; i < 9; i++){
     const c = cells[i], v = G.board[i];
@@ -845,13 +884,13 @@ function render(){
     if(G.over.winner === null) status.innerHTML = '<span>Draw</span>';
     else if(isLocal && !isBot) status.innerHTML = g + "<span>wins</span>";
     else if(G.over.winner === mySymbol) status.innerHTML = g + "<span>You win</span>";
-    else status.innerHTML = g + "<span>" + (isBot ? "Bot" : oppName) + " wins</span>";
+    else status.innerHTML = g + "<span>" + them() + " wins</span>";
   }else{
     again.classList.add("hidden");
     if(!isLocal && !conn) status.innerHTML = '<span class="alert">Waiting to reconnect…</span>';
-    else if(isLocal && !isBot) status.innerHTML = glyph(G.turn) + "<span>turn</span>";
+    else if(isLocal && !isBot) status.innerHTML = glyph(G.turn) + "<span>" + G.turn + "'s turn</span>";
     else if(myTurn) status.innerHTML = glyph(G.turn) + "<span>Your turn</span>";
-    else status.innerHTML = glyph(G.turn) + '<span class="quiet">' + (isBot ? "Thinking\u2026" : oppName) + "</span>";
+    else status.innerHTML = glyph(G.turn) + '<span class="quiet">' + them() + "'s turn</span>";
   }
 }
 
@@ -921,8 +960,33 @@ $("#btnSound").addEventListener("click", () => {
   try{ localStorage.setItem("trio.sound", soundOn ? "1" : "0"); }catch(e){}
 });
 
-$("#btnLeave").addEventListener("click", () => leave());
-document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => leave()));
+/* confirm before abandoning a match */
+const veil = $("#veil");
+function askQuit(body){
+  $("#veilBody").textContent = body;
+  veil.classList.remove("hidden");
+  $("#btnStay").focus();
+}
+function closeAsk(){ veil.classList.add("hidden"); }
+
+$("#btnStay").addEventListener("click", closeAsk);
+$("#btnQuit").addEventListener("click", () => { closeAsk(); leave(); });
+veil.addEventListener("click", e => { if(e.target === veil) closeAsk(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !veil.classList.contains("hidden")) closeAsk(); });
+
+$("#btnLeave").addEventListener("click", () => {
+  const played = G && G.board.some(Boolean);
+  const scored = G && (G.scores.X || G.scores.O || G.scores.D);
+  if(!played && !scored) return leave();
+  askQuit(isBot
+    ? "This match against the bot will be cleared, along with the score."
+    : "This ends the match for both of you and clears the score.");
+});
+
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => {
+  if(b.closest("#s-host") && peer) return askQuit("Your room will close and the code will stop working.");
+  leave();
+}));
 
 function leave(){
   try{ if(conn) conn.close(); }catch(e){}
@@ -930,7 +994,6 @@ function leave(){
   conn = null; peer = null; isLocal = false; isBot = false; G = null;
   clearTimeout(joinTimer); clearTimeout(botTimer);
   clearSession();
-  rollSoloLabel();
   $("#btnAgain").textContent = "Play again";
   $("#btnJoin").disabled = false;
   history.replaceState(null, "", location.pathname);
@@ -1002,8 +1065,6 @@ try{
 $("#nameIn").addEventListener("change", () => {
   try{ localStorage.setItem("trio.name", $("#nameIn").value.trim()); }catch(e){}
 });
-
-rollSoloLabel();
 
 /* restore first — it outranks the ?r= deep link */
 if(!restoreSession()){
