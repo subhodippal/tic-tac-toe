@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101423">
+<meta name="description" content="Multiplayer tic tac toe. Share a room code, play anywhere.">
+<title>TRIO — multiplayer tic tac toe</title>
+<style>
+/* ── tokens ───────────────────────────────────────────────── */
+:root{
+  --void:#101423;
+  --slab:#171D33;
+  --slab-2:#1E2542;
+  --edge:#2B3457;
+  --well:#0E1226;
+  --chalk:#E9ECF6;
+  --dust:#7E88AE;
+  --mark-x:#FFC15E;
+  --mark-o:#B98CFF;
+  --good:#5BD6A0;
+  --bad:#FF7A85;
+  --bg-1:#1D2547;
+  --bg-2:#191F3A;
+  --shadow:rgba(0,0,0,.28);
+
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Roboto Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+
+  --r-sm:10px; --r-md:16px; --r-lg:22px;
+  --pad:20px;
+}
+
+html[data-theme="light"]{
+  --void:#EEF0F9;
+  --slab:#FFFFFF;
+  --slab-2:#F8F9FE;
+  --edge:#D6DAEE;
+  --well:#F2F4FC;
+  --chalk:#171D33;
+  --dust:#5F6990;
+  --mark-x:#D4820A;
+  --mark-o:#6F45D8;
+  --good:#128860;
+  --bad:#C93A48;
+  --bg-1:#FFFFFF;
+  --bg-2:#E4E8F8;
+  --shadow:rgba(35,45,90,.14);
+}
+html[data-theme="light"] .btn.primary{background:linear-gradient(135deg,#FFC15E,#F09317);color:#3A2402}
+html[data-theme="light"] .btn.violet{background:linear-gradient(135deg,#9E77F5,#7A4FE0);color:#fff}
+html[data-theme="light"] .btn.green{background:linear-gradient(135deg,#3FC495,#159C6E);color:#fff}
+html[data-theme="light"] .strike line{stroke:#171D33}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior-y:none;background:var(--void)}
+body{min-height:100dvh}
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--chalk);
+  background:var(--void);
+  background-image:
+    radial-gradient(120% 80% at 50% -10%, var(--bg-1) 0%, transparent 60%),
+    radial-gradient(90% 60% at 50% 110%, var(--bg-2) 0%, transparent 55%);
+  background-attachment:fixed;
+  display:flex; flex-direction:column; align-items:center;
+  padding:calc(env(safe-area-inset-top) + 60px) 16px max(18px, env(safe-area-inset-bottom));
+  overscroll-behavior-y:none;
+  overflow-x:hidden;
+  transition:background-color .3s ease, color .3s ease;
+  -webkit-user-select:none; user-select:none;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+input{font:inherit;-webkit-user-select:text;user-select:text}
+
+/* ── shell ────────────────────────────────────────────────── */
+.shell{width:100%;max-width:430px;margin:auto;display:flex;flex-direction:column;gap:18px}
+.screen{display:none;flex-direction:column;gap:18px;animation:rise .38s cubic-bezier(.2,.8,.3,1) both}
+.screen.on{display:flex}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── wordmark ─────────────────────────────────────────────── */
+.brand{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px}
+.wordmark{
+  display:flex;align-items:center;gap:2px;
+  font-weight:800;font-size:40px;letter-spacing:-.03em;line-height:1;
+}
+.wordmark .glyph{width:34px;height:34px;margin:0 1px}
+.tag{font-size:12.5px;color:var(--dust);letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+
+/* ── surfaces ─────────────────────────────────────────────── */
+.card{
+  background:linear-gradient(180deg,var(--slab-2),var(--slab));
+  border:1px solid var(--edge);
+  border-radius:var(--r-lg);
+  padding:var(--pad);
+  display:flex;flex-direction:column;gap:14px;
+}
+.card h2{margin:0;font-size:17px;letter-spacing:-.01em}
+.card p{margin:0;font-size:14px;line-height:1.5;color:var(--dust)}
+
+/* ── controls ─────────────────────────────────────────────── */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:54px;padding:0 18px;border-radius:var(--r-md);
+  font-weight:650;font-size:16px;letter-spacing:-.01em;
+  background:var(--slab-2);border:1px solid var(--edge);
+  transition:transform .12s ease, filter .18s ease, background .18s ease;
+}
+.btn:active{transform:scale(.975)}
+.btn:focus-visible{outline:2px solid var(--mark-o);outline-offset:3px}
+.btn.primary{background:linear-gradient(135deg,#FFC15E,#FF9F45);color:#221604;border-color:transparent}
+.btn.violet{background:linear-gradient(135deg,#B98CFF,#8B6BF0);color:#160B2E;border-color:transparent}
+.btn.green{background:linear-gradient(135deg,#5BD6A0,#2FB183);color:#05241A;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.slim{min-height:44px;font-size:14.5px;font-weight:600}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+.field{
+  width:100%;min-height:60px;border-radius:var(--r-md);
+  background:var(--well);border:1px solid var(--edge);color:var(--chalk);
+  padding:0 16px;font-size:16px;
+}
+.field:focus{outline:none;border-color:var(--mark-o)}
+.field::placeholder{color:var(--dust);opacity:.7}
+.field.code{
+  font-family:var(--mono);font-size:26px;font-weight:600;
+  letter-spacing:.42em;text-indent:.42em;text-align:center;text-transform:uppercase;
+}
+
+/* ── the room ticket: signature element ───────────────────── */
+.ticket{
+  position:relative;background:var(--well);border:1px dashed var(--edge);
+  border-radius:var(--r-md);padding:22px 16px 18px;text-align:center;overflow:hidden;
+}
+.ticket::before,.ticket::after{
+  content:"";position:absolute;top:50%;width:20px;height:20px;border-radius:50%;
+  background:var(--slab);border:1px dashed var(--edge);transform:translateY(-50%);
+}
+.ticket::before{left:-11px}
+.ticket::after{right:-11px}
+.ticket .lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);font-weight:700}
+.ticket .val{
+  font-family:var(--mono);font-size:clamp(34px,11vw,44px);font-weight:700;
+  letter-spacing:.24em;text-indent:.24em;margin-top:10px;color:var(--mark-x);
+}
+.ticket .hint{font-size:12px;color:var(--dust);margin-top:8px}
+
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+/* ── status pill ──────────────────────────────────────────── */
+.pill{
+  display:inline-flex;align-items:center;gap:8px;align-self:center;
+  font-size:13px;font-weight:600;color:var(--dust);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dust)}
+.dot.live{background:var(--good);animation:pulse 1.6s ease-in-out infinite}
+.dot.wait{background:var(--mark-x);animation:pulse 1.2s ease-in-out infinite}
+.dot.dead{background:var(--bad)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.28}}
+
+/* ── scoreboard ───────────────────────────────────────────── */
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.side{
+  background:var(--slab);border:1px solid var(--edge);border-radius:var(--r-md);
+  padding:12px 10px;text-align:center;transition:border-color .25s ease, background .25s ease;
+}
+.side .who{font-size:12px;color:var(--dust);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .num{font-family:var(--mono);font-size:28px;font-weight:700;line-height:1.15;margin-top:2px}
+.side.x .num{color:var(--mark-x)}
+.side.o .num{color:var(--mark-o)}
+.side.turn{background:var(--slab-2)}
+.side.x.turn{border-color:var(--mark-x)}
+.side.o.turn{border-color:var(--mark-o)}
+.draws{text-align:center;color:var(--dust);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.draws b{display:block;font-family:var(--mono);font-size:19px;color:var(--chalk);letter-spacing:0;margin-top:2px}
+
+/* ── board ────────────────────────────────────────────────── */
+.boardwrap{position:relative}
+.board{
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px;
+  aspect-ratio:1;width:100%;
+  padding:10px;border-radius:var(--r-lg);
+  background:var(--slab);border:1px solid var(--edge);
+}
+.cell{
+  position:relative;border-radius:14px;background:var(--well);
+  border:1px solid transparent;min-width:0;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .18s ease, border-color .18s ease, transform .12s ease;
+}
+.cell:active{transform:scale(.97)}
+.cell.open:hover{filter:brightness(1.14)}
+.cell.hot{border-color:rgba(255,193,94,.35)}
+.cell.dim{opacity:.42}
+.cell:focus-visible{outline:2px solid var(--mark-o);outline-offset:2px}
+.mark{width:72%;height:72%;fill:none;stroke-linecap:round;stroke-width:11}
+.mark.x{stroke:var(--mark-x)}
+.mark.o{stroke:var(--mark-o)}
+.mark .ink{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:ink .3s cubic-bezier(.4,0,.2,1) forwards}
+.mark .ink:nth-child(2){animation-delay:.11s}
+@keyframes ink{to{stroke-dashoffset:0}}
+
+.strike{position:absolute;inset:10px;pointer-events:none}
+.strike line{
+  stroke:#fff;stroke-width:3.4;stroke-linecap:round;opacity:.92;
+  stroke-dasharray:150;stroke-dashoffset:150;animation:ink .42s .12s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+/* ── status line (turn + result live here) ────────────────── */
+.status{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:40px;font-size:16px;font-weight:650;letter-spacing:-.01em;
+}
+.status .gl{width:26px;height:26px;fill:none;stroke-width:13;stroke-linecap:round;flex:0 0 auto}
+.status .gl.x{stroke:var(--mark-x)}
+.status .gl.o{stroke:var(--mark-o)}
+.status.done{font-size:21px;font-weight:800}
+.status.done .gl{width:32px;height:32px}
+.status.done{animation:pop .34s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+.status .quiet{color:var(--dust);font-weight:600}
+.status .alert{color:var(--bad);font-weight:600;font-size:14.5px}
+
+/* ── emotes ───────────────────────────────────────────────── */
+.emotes{display:flex;gap:8px;justify-content:center}
+.emote{
+  width:46px;height:46px;border-radius:50%;font-size:22px;line-height:1;
+  background:var(--slab);border:1px solid var(--edge);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .12s ease;
+}
+.emote:active{transform:scale(.88)}
+.flyer{
+  position:fixed;left:50%;bottom:26%;transform:translateX(-50%);
+  font-size:64px;pointer-events:none;z-index:60;
+  animation:fly 1.5s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes fly{
+  0%{opacity:0;transform:translateX(-50%) scale(.4)}
+  22%{opacity:1;transform:translateX(-50%) scale(1.12)}
+  70%{opacity:1;transform:translateX(-50%) translateY(-40px) scale(1)}
+  100%{opacity:0;transform:translateX(-50%) translateY(-120px) scale(.85)}
+}
+
+/* ── misc ─────────────────────────────────────────────────── */
+.note{font-size:12.5px;color:var(--dust);text-align:center;line-height:1.55;letter-spacing:.02em}
+.note a{color:var(--mark-o)}
+.note .heart{color:#FF7A85;font-size:13px}
+.err{
+  font-size:13.5px;color:var(--bad);background:rgba(255,122,133,.09);
+  border:1px solid rgba(255,122,133,.28);border-radius:var(--r-sm);
+  padding:11px 13px;line-height:1.45;
+}
+.hidden{display:none !important}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.iconbtn{
+  width:40px;height:40px;border-radius:12px;background:var(--slab);
+  border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex:0 0 auto;
+}
+.themebtn{
+  position:fixed;top:calc(env(safe-area-inset-top) + 13px);right:14px;z-index:60;
+  width:42px;height:42px;border-radius:13px;
+  background:var(--slab);border:1px solid var(--edge);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 18px var(--shadow);
+  transition:transform .12s ease, background .3s ease, border-color .3s ease;
+}
+.themebtn:active{transform:scale(.9)}
+.themebtn:focus-visible{outline:2px solid var(--mark-o);outline-offset:3px}
+.themebtn svg{width:20px;height:20px;fill:none;stroke:var(--chalk);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--edge);border-top-color:var(--mark-x);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .mark .ink,.strike line{stroke-dashoffset:0 !important}
+}
+</style>
+</head>
+<body>
+<button class="themebtn" id="btnTheme" aria-label="Switch theme" title="Switch theme"></button>
+
+<div class="shell">
+
+  <!-- ══ MENU ══ -->
+  <section class="screen on" id="s-menu">
+    <div class="brand">
+      <div class="wordmark">
+        <span>TRI</span>
+        <svg class="glyph" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="30" fill="none" stroke="#B98CFF" stroke-width="13"/>
+        </svg>
+      </div>
+      <div class="tag">Tic tac toe · multiplayer</div>
+    </div>
+
+    <div class="card">
+      <p>Play solo, or create a room and join with friends to play together.</p>
+      <input class="field" id="nameIn" maxlength="12" placeholder="Your name (optional)" autocomplete="nickname">
+      <button class="btn primary" id="btnCreate">Start a room</button>
+      <button class="btn violet" id="btnJoinScreen">Join with a code</button>
+    </div>
+
+    <button class="btn green" id="btnLocal">Play solo</button>
+    <div class="note">Made with <span class="heart">❤</span> by Subho</div>
+  </section>
+
+  <!-- ══ HOSTING ══ -->
+  <section class="screen" id="s-host">
+    <div class="topbar">
+      <button class="iconbtn" data-back>←</button>
+      <div class="pill"><span class="dot wait" id="hostDot"></span><span id="hostStatus">Opening the room…</span></div>
+      <span style="width:40px"></span>
+    </div>
+
+    <div class="card">
+      <div class="ticket">
+        <div class="lbl">Room code</div>
+        <div class="val" id="codeOut">····</div>
+        <div class="hint">Your friend types this to join</div>
+      </div>
+      <div class="row">
+        <button class="btn slim" id="btnCopy">Copy code</button>
+        <button class="btn slim violet" id="btnShare">Share link</button>
+      </div>
+      <p id="hostHint">Keep this screen open. The game starts the moment they join.</p>
+    </div>
+    <div class="err hidden" id="hostErr"></div>
+  </section>
+
+  <!-- ══ JOINING ══ -->
+  <section class="screen" id="s-join">
+    <div class="topbar">
+      <button class="iconbtn" data-back>←</button>
+      <div class="pill"><span class="dot" id="joinDot"></span><span id="joinStatus">Enter the code</span></div>
+      <span style="width:40px"></span>
+    </div>
+
+    <div class="card">
+      <h2>Join a room</h2>
+      <p>Type the four characters your friend sent you.</p>
+      <input class="field code" id="codeIn" maxlength="4" inputmode="text" autocapitalize="characters"
+             autocomplete="off" autocorrect="off" spellcheck="false" placeholder="····">
+      <button class="btn violet" id="btnJoin">Join</button>
+    </div>
+    <div class="err hidden" id="joinErr"></div>
+  </section>
+
+  <!-- ══ GAME ══ -->
+  <section class="screen" id="s-game">
+    <div class="topbar">
+      <button class="iconbtn" id="btnLeave" title="Leave">←</button>
+      <div class="pill"><span class="dot" id="gameDot"></span><span id="gameStatus">Connected</span></div>
+      <button class="iconbtn" id="btnSound" title="Sound">🔊</button>
+    </div>
+
+    <div class="score">
+      <div class="side x" id="sideX"><div class="who" id="nameX">You</div><div class="num" id="scoreX">0</div></div>
+      <div class="draws">Draws<b id="scoreD">0</b></div>
+      <div class="side o" id="sideO"><div class="who" id="nameO">Friend</div><div class="num" id="scoreO">0</div></div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="boardwrap">
+      <div class="board" id="board"></div>
+      <svg class="strike hidden" id="strike" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line id="strikeLine" x1="0" y1="0" x2="0" y2="0"/>
+      </svg>
+    </div>
+
+    <button class="btn primary hidden" id="btnAgain">Play again</button>
+
+    <div class="emotes" id="emotes">
+      <button class="emote" data-e="👏">👏</button>
+      <button class="emote" data-e="😂">😂</button>
+      <button class="emote" data-e="😮">😮</button>
+      <button class="emote" data-e="🔥">🔥</button>
+      <button class="emote" data-e="😭">😭</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   TRIO — peer-to-peer tic tac toe
+   The host owns the game state. The guest sends moves and
+   renders whatever the host broadcasts back.
+   ═══════════════════════════════════════════════════════════ */
+
+const $ = s => document.querySelector(s);
+
+/* ═══ THEME ═════════════════════════════════════════════════ */
+const ICON_SUN  = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.4 19.6l1.6-1.6M18 6l1.6-1.6"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.7 8.7 0 0 1 9.4 3.5a8.7 8.7 0 1 0 11.1 11.1Z"/></svg>';
+
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  // the button shows where you're going, not where you are
+  $("#btnTheme").innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", t === "dark" ? "#101423" : "#EEF0F9");
+  try{ localStorage.setItem("trio.theme", t); }catch(e){}
+}
+(function initTheme(){
+  let saved = null;
+  try{ saved = localStorage.getItem("trio.theme"); }catch(e){}
+  const system = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  applyTheme(saved || system);
+})();
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I O 0 1
+const PEER_PREFIX = "trio5x-";
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+let peer = null, conn = null;
+let isHost = false, isLocal = false, isBot = false, mySymbol = "X";
+let myName = "", oppName = "";
+let soundOn = true, joinTimer = null, roomCode = "";
+
+let G = null; // authoritative game state
+
+function freshGame(starter = "X"){
+  return { board:Array(9).fill(""), turn:starter, starter, over:null, scores:{X:0,O:0,D:0} };
+}
+
+/* ── screens ─────────────────────────────────────────────── */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0,0);
+}
+function setStatus(dotEl, textEl, cls, text){
+  dotEl.className = "dot" + (cls ? " " + cls : "");
+  textEl.textContent = text;
+}
+
+/* ── sound (tiny synth, no assets) ───────────────────────── */
+let actx = null;
+function tone(freq, dur = .09, type = "sine", gain = .05){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur);
+    o.connect(g).connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  }catch(e){}
+}
+const sfx = {
+  place: () => tone(520, .07, "triangle", .045),
+  opp:   () => tone(360, .07, "triangle", .04),
+  win:   () => [660,880,1180].forEach((f,i) => setTimeout(() => tone(f,.16,"sine",.055), i*95)),
+  lose:  () => [420,330,250].forEach((f,i) => setTimeout(() => tone(f,.18,"sine",.05), i*110)),
+  draw:  () => [440,440].forEach((f,i) => setTimeout(() => tone(f,.12,"sine",.04), i*150)),
+  join:  () => [520,780].forEach((f,i) => setTimeout(() => tone(f,.13,"sine",.05), i*110)),
+};
+
+/* ── loading PeerJS with CDN fallbacks ───────────────────── */
+const CDNS = [
+  "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js",
+  "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+  "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+];
+let peerReady = null;
+function loadPeer(){
+  if(peerReady) return peerReady;
+  peerReady = new Promise((resolve, reject) => {
+    let i = 0;
+    (function next(){
+      if(window.Peer) return resolve();
+      if(i >= CDNS.length) return reject(new Error("no-lib"));
+      const s = document.createElement("script");
+      s.src = CDNS[i++];
+      s.onload = () => window.Peer ? resolve() : next();
+      s.onerror = next;
+      document.head.appendChild(s);
+    })();
+  });
+  return peerReady;
+}
+
+/* ── codes ───────────────────────────────────────────────── */
+const makeCode = () => Array.from({length:4}, () => CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]).join("");
+let myCode = "";
+
+/* ═══ HOSTING ═══════════════════════════════════════════════ */
+async function hostRoom(opts){
+  opts = opts || {};
+  isHost = true; isLocal = false; isBot = false; mySymbol = "X";
+  myName = opts.state ? myName : ($("#nameIn").value.trim() || "You");
+  oppName = "Friend";
+  G = opts.state || freshGame("X");
+  show("s-host");
+  $("#hostErr").classList.add("hidden");
+  $("#codeOut").textContent = "····";
+  setStatus($("#hostDot"), $("#hostStatus"), "wait", "Opening the room…");
+
+  try{ await loadPeer(); }
+  catch(e){ return hostFail("Couldn't load the connection library. Check your internet and reload."); }
+
+  let attempts = 0;
+  (function open(){
+    myCode = (opts.code && attempts < 5) ? opts.code : makeCode();
+    if(peer) { try{ peer.destroy(); }catch(e){} }
+    peer = new Peer(PEER_PREFIX + myCode, { debug:0 });
+
+    peer.on("open", () => {
+      roomCode = myCode;
+      $("#codeOut").textContent = myCode;
+      setStatus($("#hostDot"), $("#hostStatus"), "wait", "Waiting for your friend");
+      $("#hostHint").textContent = opts.code && myCode !== opts.code
+        ? "Your old code was still in use, so the room has a new one. Send this instead."
+        : "Keep this screen open. The game starts the moment they join.";
+      history.replaceState(null, "", "?r=" + myCode);
+      saveSession();
+    });
+
+    peer.on("connection", c => {
+      if(conn && conn.open){ c.close(); return; }   // room is full
+      wireConn(c);
+    });
+
+    peer.on("error", err => {
+      if(err.type === "unavailable-id" && attempts++ < 8) return setTimeout(open, opts.code ? 700 : 0);
+      if(err.type === "peer-unavailable") return;
+      hostFail("The room couldn't open. " + niceError(err));
+    });
+  })();
+}
+function hostFail(msg){
+  setStatus($("#hostDot"), $("#hostStatus"), "dead", "Not connected");
+  $("#hostErr").textContent = msg;
+  $("#hostErr").classList.remove("hidden");
+}
+
+/* ═══ JOINING ═══════════════════════════════════════════════ */
+async function joinRoom(code){
+  code = (code || "").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length !== 4) return joinFail("A room code is exactly 4 characters.");
+
+  isHost = false; isLocal = false; isBot = false; mySymbol = "O";
+  roomCode = code;
+  myName = $("#nameIn").value.trim() || "You";
+  oppName = "Friend";
+  $("#joinErr").classList.add("hidden");
+  $("#btnJoin").disabled = true;
+  setStatus($("#joinDot"), $("#joinStatus"), "wait", "Connecting…");
+
+  try{ await loadPeer(); }
+  catch(e){ return joinFail("Couldn't load the connection library. Check your internet and reload."); }
+
+  if(peer){ try{ peer.destroy(); }catch(e){} }
+  peer = new Peer({ debug:0 });
+
+  peer.on("open", () => {
+    const c = peer.connect(PEER_PREFIX + code, { reliable:true });
+    wireConn(c);
+    clearTimeout(joinTimer);
+    joinTimer = setTimeout(() => {
+      if(!conn || !conn.open) joinFail("No room found with code " + code + ". Check the code, or ask your friend to start a new room.");
+    }, 12000);
+  });
+
+  peer.on("error", err => {
+    clearTimeout(joinTimer);
+    if(err.type === "peer-unavailable")
+      return joinFail("No room found with code " + code + ". Check the code, or ask your friend to start a new room.");
+    joinFail("Couldn't connect. " + niceError(err));
+  });
+}
+function joinFail(msg){
+  clearTimeout(joinTimer);
+  $("#btnJoin").disabled = false;
+  setStatus($("#joinDot"), $("#joinStatus"), "dead", "Not connected");
+  $("#joinErr").textContent = msg;
+  $("#joinErr").classList.remove("hidden");
+}
+function niceError(err){
+  if(err && (err.type === "network" || err.type === "server-error" || err.type === "socket-error"))
+    return "The matchmaking server is unreachable right now — try again in a moment.";
+  if(err && err.type === "browser-incompatible")
+    return "This browser doesn't support peer connections. Try Chrome, Edge, Safari or Firefox.";
+  return "Try again in a moment.";
+}
+
+/* ═══ CONNECTION ════════════════════════════════════════════ */
+function wireConn(c){
+  conn = c;
+
+  c.on("open", () => {
+    clearTimeout(joinTimer);
+    send({ t:"hello", name:myName });
+    if(isHost) send({ t:"state", g:G });
+    enterGame();
+    sfx.join();
+  });
+
+  c.on("data", d => {
+    if(!d || typeof d !== "object") return;
+    if(d.t === "hello"){
+      oppName = (d.name || "Friend").slice(0,12);
+      paintNames();
+    }
+    else if(d.t === "state" && !isHost){
+      const old = G ? G.board.slice() : Array(9).fill("");
+      G = d.g;
+      render();
+      const fresh = G.board.findIndex((v,i) => v && !old[i]);
+      if(fresh > -1 && G.board[fresh] !== mySymbol) sfx.opp();
+      announceIfOver();
+    }
+    else if(d.t === "move" && isHost){
+      applyMove(d.i, "O");
+    }
+    else if(d.t === "again"){
+      if(isHost) startRound();
+    }
+    else if(d.t === "emote"){
+      flyEmote(d.e);
+    }
+  });
+
+  c.on("close", () => dropped("Your friend left the game."));
+  c.on("error", () => dropped("The connection dropped."));
+}
+function send(msg){ if(conn && conn.open){ try{ conn.send(msg); }catch(e){} } }
+
+function dropped(msg){
+  setStatus($("#gameDot"), $("#gameStatus"), "dead", "Disconnected");
+  const status = $("#status");
+  status.classList.remove("done");
+  status.innerHTML = '<span class="alert">' + msg + "</span>";
+  $("#btnAgain").classList.add("hidden");
+  conn = null;
+}
+
+/* ═══ GAME FLOW ═════════════════════════════════════════════ */
+function enterGame(){
+  show("s-game");
+  setStatus($("#gameDot"), $("#gameStatus"), "live",
+    isBot ? "Playing the bot" : isLocal ? "Same device" : "Connected");
+  paintNames();
+  render();
+}
+
+function paintNames(){
+  if(isBot){
+    $("#nameX").textContent = "You";
+    $("#nameO").textContent = "Bot";
+  }else if(isLocal){
+    $("#nameX").textContent = "Player X";
+    $("#nameO").textContent = "Player O";
+  }else{
+    const meLeft = mySymbol === "X";
+    $("#nameX").textContent = meLeft ? myName : oppName;
+    $("#nameO").textContent = meLeft ? oppName : myName;
+  }
+}
+
+function startRound(){
+  const next = G.starter === "X" ? "O" : "X";
+  G = { board:Array(9).fill(""), turn:next, starter:next, over:null, scores:G.scores };
+  render();
+  if(!isLocal && isHost) send({ t:"state", g:G });
+  if(isBot && G.turn === "O") scheduleBot();
+}
+
+function cellClick(i){
+  if(!G || G.over) return;
+  if(isBot) return G.turn === "X" ? applyMove(i, "X") : undefined;
+  if(isLocal) return applyMove(i, G.turn);
+  if(G.turn !== mySymbol) return;
+  if(G.board[i]) return;
+  if(isHost) applyMove(i, "X");
+  else { send({ t:"move", i }); sfx.place(); }
+}
+
+function applyMove(i, symbol){
+  if(!G || G.over) return;
+  if(G.turn !== symbol || G.board[i]) return;
+
+  G.board[i] = symbol;
+  const win = LINES.find(l => l.every(k => G.board[k] === symbol));
+  if(win){
+    G.over = { winner:symbol, line:win };
+    G.scores[symbol]++;
+  }else if(G.board.every(Boolean)){
+    G.over = { winner:null, line:null };
+    G.scores.D++;
+  }else{
+    G.turn = symbol === "X" ? "O" : "X";
+  }
+
+  render();
+  if(symbol === mySymbol || (isLocal && !isBot)) sfx.place(); else sfx.opp();
+  if(!isLocal && isHost) send({ t:"state", g:G });
+  announceIfOver();
+  if(isBot && !G.over && G.turn === "O") scheduleBot();
+}
+
+function announceIfOver(){
+  if(!G.over) return;
+  if(G.over.winner === null) sfx.draw();
+  else if(isLocal && !isBot) sfx.win();
+  else if(G.over.winner === mySymbol) sfx.win();
+  else sfx.lose();
+}
+
+/* ═══ BOT ═══════════════════════════════════════════════════
+   Perfect minimax, with a small slip chance so it's beatable.
+   ═══════════════════════════════════════════════════════════ */
+const SOLO_LABELS = [
+  "Play solo", "Play vs computer", "Play with a bot",
+  "Play alone", "Take on the bot", "Play against AI"
+];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function rollSoloLabel(){ $("#btnLocal").textContent = pick(SOLO_LABELS); }
+
+function outcome(bd){
+  for(const [a,b,c] of LINES) if(bd[a] && bd[a] === bd[b] && bd[a] === bd[c]) return bd[a];
+  return bd.every(Boolean) ? "D" : null;
+}
+function minimax(bd, turn, me, depth){
+  const o = outcome(bd);
+  if(o) return o === "D" ? 0 : (o === me ? 10 - depth : depth - 10);
+  const other = turn === "X" ? "O" : "X";
+  let best = turn === me ? -Infinity : Infinity;
+  for(let i = 0; i < 9; i++){
+    if(bd[i]) continue;
+    bd[i] = turn;
+    const s = minimax(bd, other, me, depth + 1);
+    bd[i] = "";
+    best = turn === me ? Math.max(best, s) : Math.min(best, s);
+  }
+  return best;
+}
+function bestMove(bd, me){
+  const other = me === "X" ? "O" : "X";
+  let best = -Infinity, picks = [];
+  for(let i = 0; i < 9; i++){
+    if(bd[i]) continue;
+    bd[i] = me;
+    const s = minimax(bd, other, me, 0);
+    bd[i] = "";
+    if(s > best){ best = s; picks = [i]; }
+    else if(s === best) picks.push(i);
+  }
+  return pick(picks);
+}
+
+let botTimer = null;
+function scheduleBot(){
+  clearTimeout(botTimer);
+  botTimer = setTimeout(() => {
+    if(!isBot || !G || G.over || G.turn !== "O") return;
+    const open = G.board.map((v,i) => v ? -1 : i).filter(i => i > -1);
+    if(!open.length) return;
+    const slip = open.length > 1 && Math.random() < .15;   // leaves room to win
+    applyMove(slip ? pick(open) : bestMove(G.board.slice(), "O"), "O");
+  }, 380 + Math.random()*400);
+}
+
+/* ═══ RENDER ════════════════════════════════════════════════ */
+const boardEl = $("#board");
+for(let i = 0; i < 9; i++){
+  const b = document.createElement("button");
+  b.className = "cell";
+  b.dataset.i = i;
+  b.setAttribute("aria-label", "Square " + (i+1));
+  b.addEventListener("click", () => cellClick(i));
+  boardEl.appendChild(b);
+}
+
+const X_SVG = '<svg class="mark x" viewBox="0 0 100 100" aria-hidden="true">'
+  + '<line class="ink" style="--len:80" x1="22" y1="22" x2="78" y2="78"/>'
+  + '<line class="ink" style="--len:80" x1="78" y1="22" x2="22" y2="78"/></svg>';
+const O_SVG = '<svg class="mark o" viewBox="0 0 100 100" aria-hidden="true">'
+  + '<circle class="ink" style="--len:176" cx="50" cy="50" r="28"/></svg>';
+
+// small inline mark used in the status line
+const glyph = s => s === "X"
+  ? '<svg class="gl x" viewBox="0 0 100 100" role="img" aria-label="X"><line x1="24" y1="24" x2="76" y2="76"/><line x1="76" y1="24" x2="24" y2="76"/></svg>'
+  : '<svg class="gl o" viewBox="0 0 100 100" role="img" aria-label="O"><circle cx="50" cy="50" r="27"/></svg>';
+
+function render(){
+  if(!G) return;
+  const myTurn = isBot ? G.turn === "X" : isLocal ? true : (G.turn === mySymbol && conn);
+  const cells = boardEl.children;
+
+  for(let i = 0; i < 9; i++){
+    const c = cells[i], v = G.board[i];
+    if(c.dataset.v !== v){
+      c.innerHTML = v === "X" ? X_SVG : v === "O" ? O_SVG : "";
+      c.dataset.v = v;
+    }
+    const open = !v && !G.over;
+    c.classList.toggle("open", open);
+    c.classList.toggle("hot", open && myTurn);
+    c.classList.toggle("dim", !!(G.over && G.over.line && v && !G.over.line.includes(i)));
+    c.disabled = !open || !myTurn;
+  }
+
+  // scoreboard
+  $("#scoreX").textContent = G.scores.X;
+  $("#scoreO").textContent = G.scores.O;
+  $("#scoreD").textContent = G.scores.D;
+  $("#sideX").classList.toggle("turn", !G.over && G.turn === "X");
+  $("#sideO").classList.toggle("turn", !G.over && G.turn === "O");
+
+  // strike-through
+  const strike = $("#strike");
+  if(G.over && G.over.line){
+    const [a,,c2] = G.over.line;
+    const pt = k => ({ x:((k%3)+.5)/3*100, y:((k/3|0)+.5)/3*100 });
+    const p1 = pt(a), p2 = pt(c2);
+    const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx,dy) || 1;
+    const ex = dx/len*7, ey = dy/len*7;
+    const L = $("#strikeLine");
+    L.setAttribute("x1", p1.x - ex); L.setAttribute("y1", p1.y - ey);
+    L.setAttribute("x2", p2.x + ex); L.setAttribute("y2", p2.y + ey);
+    L.style.stroke = G.over.winner === "X" ? "var(--mark-x)" : "var(--mark-o)";
+    strike.classList.remove("hidden");
+  }else{
+    strike.classList.add("hidden");
+  }
+
+  saveSession();
+
+  // status: turn or result, always in the same spot
+  const status = $("#status"), again = $("#btnAgain");
+  status.classList.toggle("done", !!G.over);
+
+  if(G.over){
+    again.classList.remove("hidden");
+    const g = G.over.winner && glyph(G.over.winner);
+    if(G.over.winner === null) status.innerHTML = '<span>Draw</span>';
+    else if(isLocal && !isBot) status.innerHTML = g + "<span>wins</span>";
+    else if(G.over.winner === mySymbol) status.innerHTML = g + "<span>You win</span>";
+    else status.innerHTML = g + "<span>" + (isBot ? "Bot" : oppName) + " wins</span>";
+  }else{
+    again.classList.add("hidden");
+    if(!isLocal && !conn) status.innerHTML = '<span class="alert">Waiting to reconnect…</span>';
+    else if(isLocal && !isBot) status.innerHTML = glyph(G.turn) + "<span>turn</span>";
+    else if(myTurn) status.innerHTML = glyph(G.turn) + "<span>Your turn</span>";
+    else status.innerHTML = glyph(G.turn) + '<span class="quiet">' + (isBot ? "Thinking\u2026" : oppName) + "</span>";
+  }
+}
+
+/* ═══ EMOTES ════════════════════════════════════════════════ */
+function flyEmote(e){
+  const el = document.createElement("div");
+  el.className = "flyer";
+  el.textContent = e;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1600);
+}
+
+/* ═══ WIRING ════════════════════════════════════════════════ */
+$("#btnCreate").addEventListener("click", hostRoom);
+$("#btnJoinScreen").addEventListener("click", () => {
+  show("s-join");
+  $("#joinErr").classList.add("hidden");
+  setStatus($("#joinDot"), $("#joinStatus"), "", "Enter the code");
+  setTimeout(() => $("#codeIn").focus(), 120);
+});
+$("#btnJoin").addEventListener("click", () => joinRoom($("#codeIn").value));
+$("#codeIn").addEventListener("input", e => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(e.target.value.length === 4){ e.target.blur(); joinRoom(e.target.value); }
+});
+
+$("#btnLocal").addEventListener("click", () => {
+  isLocal = true; isBot = true; isHost = true; conn = null;
+  mySymbol = "X";
+  G = freshGame("X");
+  enterGame();
+});
+
+$("#btnCopy").addEventListener("click", async () => {
+  const b = $("#btnCopy");
+  try{ await navigator.clipboard.writeText(myCode); }
+  catch(e){ /* older browsers */ }
+  b.textContent = "Copied";
+  setTimeout(() => b.textContent = "Copy code", 1400);
+});
+
+$("#btnShare").addEventListener("click", async () => {
+  const url = location.origin + location.pathname + "?r=" + myCode;
+  const data = { title:"TRIO", text:"Play me at tic tac toe — room " + myCode, url };
+  if(navigator.share){ try{ await navigator.share(data); return; }catch(e){ if(e.name === "AbortError") return; } }
+  const b = $("#btnShare");
+  try{ await navigator.clipboard.writeText(url); b.textContent = "Link copied"; }
+  catch(e){ b.textContent = url; }
+  setTimeout(() => b.textContent = "Share link", 1800);
+});
+
+$("#btnAgain").addEventListener("click", () => {
+  if(isLocal || isHost) startRound();
+  else { send({ t:"again" }); $("#btnAgain").textContent = "Asked for a rematch…"; }
+});
+
+$("#emotes").addEventListener("click", e => {
+  const b = e.target.closest(".emote");
+  if(!b) return;
+  flyEmote(b.dataset.e);
+  send({ t:"emote", e:b.dataset.e });
+});
+
+$("#btnSound").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("#btnSound").textContent = soundOn ? "🔊" : "🔇";
+  try{ localStorage.setItem("trio.sound", soundOn ? "1" : "0"); }catch(e){}
+});
+
+$("#btnLeave").addEventListener("click", () => leave());
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => leave()));
+
+function leave(){
+  try{ if(conn) conn.close(); }catch(e){}
+  try{ if(peer) peer.destroy(); }catch(e){}
+  conn = null; peer = null; isLocal = false; isBot = false; G = null;
+  clearTimeout(joinTimer); clearTimeout(botTimer);
+  clearSession();
+  rollSoloLabel();
+  $("#btnAgain").textContent = "Play again";
+  $("#btnJoin").disabled = false;
+  history.replaceState(null, "", location.pathname);
+  show("s-menu");
+}
+
+window.addEventListener("beforeunload", () => { try{ if(peer) peer.destroy(); }catch(e){} });
+
+// keep the reset button honest when a rematch arrives
+setInterval(() => {
+  if(G && !G.over && $("#btnAgain").textContent !== "Play again") $("#btnAgain").textContent = "Play again";
+}, 500);
+
+$("#btnTheme").addEventListener("click", () => {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+
+/* ═══ SURVIVING A REFRESH ═══════════════════════════════════
+   A reload kills the peer connection, so we stash enough to
+   rebuild the same situation and pick the match back up.
+   ═══════════════════════════════════════════════════════════ */
+const SKEY = "trio.session", SMAX = 30 * 60 * 1000;
+
+function saveSession(){
+  try{
+    if(!G) return localStorage.removeItem(SKEY);
+    localStorage.setItem(SKEY, JSON.stringify({
+      mode: isBot ? "bot" : isLocal ? "local" : isHost ? "host" : "guest",
+      code: roomCode, name: myName, G, ts: Date.now()
+    }));
+  }catch(e){}
+}
+function clearSession(){ try{ localStorage.removeItem(SKEY); }catch(e){} }
+
+function restoreSession(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(SKEY) || "null"); }catch(e){}
+  if(!s || !s.G || Date.now() - s.ts > SMAX){ clearSession(); return false; }
+
+  myName = s.name || "You";
+  $("#nameIn").value = s.name && s.name !== "You" ? s.name : "";
+
+  if(s.mode === "bot" || s.mode === "local"){
+    isLocal = true; isHost = true; isBot = s.mode === "bot"; conn = null;
+    mySymbol = "X"; G = s.G;
+    enterGame();
+    if(isBot && !G.over && G.turn === "O") scheduleBot();
+    return true;
+  }
+  if(s.mode === "host"){
+    hostRoom({ code: s.code, state: s.G });   // same code, scores intact
+    return true;
+  }
+  if(s.mode === "guest"){
+    show("s-join");
+    $("#codeIn").value = s.code;
+    setStatus($("#joinDot"), $("#joinStatus"), "wait", "Rejoining…");
+    joinRoom(s.code);                          // host re-sends the board
+    return true;
+  }
+  return false;
+}
+
+/* preferences that outlive a session */
+try{
+  const n = localStorage.getItem("trio.name"); if(n) $("#nameIn").value = n;
+  if(localStorage.getItem("trio.sound") === "0"){ soundOn = false; $("#btnSound").textContent = "🔇"; }
+}catch(e){}
+$("#nameIn").addEventListener("change", () => {
+  try{ localStorage.setItem("trio.name", $("#nameIn").value.trim()); }catch(e){}
+});
+
+rollSoloLabel();
+
+/* restore first — it outranks the ?r= deep link */
+if(!restoreSession()){
+  const r = new URLSearchParams(location.search).get("r");
+  if(r && /^[A-Za-z0-9]{4}$/.test(r)){
+    show("s-join");
+    $("#codeIn").value = r.toUpperCase();
+    setStatus($("#joinDot"), $("#joinStatus"), "", "Ready to join");
+  }
+}
+</script>
+</body>
+</html>
