@@ -19,6 +19,10 @@
   --dust:#7E88AE;
   --mark-x:#FFC15E;
   --mark-o:#B98CFF;
+  --mark-0:#FFC15E;
+  --mark-1:#B98CFF;
+  --mark-2:#5BD6A0;
+  --mark-3:#F04A45;
   --good:#5BD6A0;
   --bad:#FF7A85;
   --bg-1:#1D2547;
@@ -51,6 +55,7 @@ html[data-theme="light"]{
 html[data-theme="light"] .btn.primary{background:linear-gradient(135deg,#FFC15E,#F09317);color:#3A2402}
 html[data-theme="light"] .btn.violet{background:linear-gradient(135deg,#9E77F5,#7A4FE0);color:#fff}
 html[data-theme="light"] .btn.green{background:linear-gradient(135deg,#3FC495,#159C6E);color:#fff}
+html[data-theme="light"] .btn.red{background:linear-gradient(135deg,#F2665E,#D5322A);color:#fff}
 html[data-theme="light"] .strike line{stroke:#171D33}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -115,6 +120,7 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 .btn.primary{background:linear-gradient(135deg,#FFC15E,#FF9F45);color:#221604;border-color:transparent}
 .btn.violet{background:linear-gradient(135deg,#B98CFF,#8B6BF0);color:#160B2E;border-color:transparent}
 .btn.green{background:linear-gradient(135deg,#5BD6A0,#2FB183);color:#05241A;border-color:transparent}
+.btn.red{background:linear-gradient(135deg,#FF8A83,#E8443C);color:#2A0705;border-color:transparent}
 .btn.ghost{background:transparent}
 .btn.slim{min-height:44px;font-size:14.5px;font-weight:600}
 .btn[disabled]{opacity:.45;pointer-events:none}
@@ -167,19 +173,66 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 .dot.dead{background:var(--bad)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.28}}
 
+/* ── menu options ─────────────────────────────────────────── */
+.opts{display:grid;gap:8px;margin:2px 0 4px}
+.optlbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust);font-weight:700;
+  display:flex;align-items:center;gap:8px}
+.howto{margin-left:auto;font-size:11px;letter-spacing:.04em;text-transform:none;color:var(--mark-o);
+  font-weight:600;border-bottom:1px dashed currentColor;padding:0}
+.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.picker.three{grid-template-columns:repeat(3,1fr)}
+.picker.sizes{grid-template-columns:repeat(4,1fr)}
+.picker.sizes button{padding:8px 2px}
+.picker.sizes button b{font-size:13px}
+.picker.sizes button[data-v="10"] b{font-size:11.5px}
+.picker button{background:var(--well);border:1px solid var(--edge);border-radius:var(--r-sm);
+  padding:9px 2px;display:grid;gap:2px;justify-items:center;transition:.16s}
+.picker button b{font-size:14px;font-weight:800;color:var(--chalk)}
+.picker button small{font-size:9.5px;color:var(--dust);letter-spacing:.01em}
+.picker button.on{border-color:var(--mark-x);background:color-mix(in srgb,var(--mark-x) 12%,var(--well))}
+.picker button.on b{color:var(--mark-x)}
+.seg{display:flex;gap:6px;background:var(--well);border:1px solid var(--edge);border-radius:var(--r-sm);padding:4px}
+.seg button{flex:1;padding:8px 0;border-radius:7px;font-weight:700;color:var(--dust);transition:.16s}
+.seg button.on{background:var(--slab-2);color:var(--chalk);box-shadow:inset 0 0 0 1px var(--edge)}
+.seg button:disabled{opacity:.28}
+.sheet .shapes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.sheet .shapes .mini{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:70px}
+.sheet .shapes .mini i{aspect-ratio:1;border-radius:2px;background:var(--well);border:1px solid var(--edge)}
+.sheet .shapes .mini i.on{background:var(--mark-x);border-color:var(--mark-x)}
+.sheet .shapes figure{margin:0}
+.sheet .shapes figcaption{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dust);margin-top:6px}
+
 /* ── scoreboard ───────────────────────────────────────────── */
-.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.score{display:grid;align-items:center;gap:8px}
+.score.p2{grid-template-columns:1fr minmax(58px,auto) 1fr}
+.score.p2 .side{min-width:0}
+.score.p3{grid-template-columns:repeat(3,1fr)}
+.score.p4{grid-template-columns:repeat(4,1fr)}
+.score.p3 .draws,.score.p4 .draws{grid-column:1/-1;order:9}
+.score.p3 .side,.score.p4 .side{padding:9px 6px}
+.score.p3 .side .num,.score.p4 .side .num{font-size:22px}
 .side{
   background:var(--slab);border:1px solid var(--edge);border-radius:var(--r-md);
   padding:12px 10px;text-align:center;transition:border-color .25s ease, background .25s ease;
 }
-.side .who{font-size:12px;color:var(--dust);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .who{font-size:12px;color:var(--dust);font-weight:600;white-space:nowrap;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:5px}
+.side .who span{overflow:hidden;text-overflow:ellipsis}
+.side .who .gl{width:12px;height:12px;flex:0 0 auto;fill:none;stroke-width:15;stroke-linecap:round}
+.side.s0 .who .gl{stroke:var(--mark-0)}
+.side.s1 .who .gl{stroke:var(--mark-1)}
+.side.s2 .who .gl{stroke:var(--mark-2)}
+.side.s3 .who .gl{stroke:var(--mark-3)}
 .side .num{font-family:var(--mono);font-size:28px;font-weight:700;line-height:1.15;margin-top:2px}
-.side.x .num{color:var(--mark-x)}
-.side.o .num{color:var(--mark-o)}
+.side.s0 .num{color:var(--mark-0)}
+.side.s1 .num{color:var(--mark-1)}
+.side.s2 .num{color:var(--mark-2)}
+.side.s3 .num{color:var(--mark-3)}
 .side.turn{background:var(--slab-2)}
-.side.x.turn{border-color:var(--mark-x)}
-.side.o.turn{border-color:var(--mark-o)}
+.side.s0.turn{border-color:var(--mark-0)}
+.side.s1.turn{border-color:var(--mark-1)}
+.side.s2.turn{border-color:var(--mark-2)}
+.side.s3.turn{border-color:var(--mark-3)}
 .draws{text-align:center;color:var(--dust);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
 .draws b{display:block;font-family:var(--mono);font-size:19px;color:var(--chalk);letter-spacing:0;margin-top:2px}
 
@@ -199,8 +252,18 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
   transition:background .18s ease, border-color .18s ease, transform .12s ease;
 }
 .cell:active{transform:scale(.97)}
-.board.turn-x{--turn:var(--mark-x)}
-.board.turn-o{--turn:var(--mark-o)}
+.board.big{gap:6px;padding:8px}
+.board.big .cell{border-radius:10px}
+.board.huge{gap:3px;padding:6px}
+.board.huge .cell{border-radius:6px}
+.board.huge .mark{width:82%;height:82%;stroke-width:15}
+.board.vast{gap:2px;padding:5px;border-radius:14px}
+.board.vast .cell{border-radius:4px}
+.board.vast .mark{width:88%;height:88%;stroke-width:17}
+.board.turn-0{--turn:var(--mark-0)}
+.board.turn-1{--turn:var(--mark-1)}
+.board.turn-2{--turn:var(--mark-2)}
+.board.turn-3{--turn:var(--mark-3)}
 .board.live{border-color:var(--turn);box-shadow:0 0 30px -10px var(--turn)}
 .board.locked .cell.open{opacity:.38}
 .cell.open:hover{filter:brightness(1.14)}
@@ -208,8 +271,13 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 .cell.dim{opacity:.42}
 .cell:focus-visible{outline:2px solid var(--mark-o);outline-offset:2px}
 .mark{width:72%;height:72%;fill:none;stroke-linecap:round;stroke-width:11}
-.mark.x{stroke:var(--mark-x)}
-.mark.o{stroke:var(--mark-o)}
+.mark.s0{stroke:var(--mark-0)}
+.mark.s1{stroke:var(--mark-1)}
+.mark.s2{stroke:var(--mark-2)}
+.mark.s3{stroke:var(--mark-3)}
+.board.big .mark{stroke-width:13}
+.cell.won{background:color-mix(in srgb,var(--mark-x) 16%,var(--well));border-color:var(--mark-x);
+  box-shadow:0 0 18px -4px var(--mark-x)}
 .mark .ink{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:ink .3s cubic-bezier(.4,0,.2,1) forwards}
 .mark .ink:nth-child(2){animation-delay:.11s}
 @keyframes ink{to{stroke-dashoffset:0}}
@@ -226,8 +294,11 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
   min-height:40px;font-size:16px;font-weight:650;letter-spacing:-.01em;
 }
 .status .gl{width:26px;height:26px;fill:none;stroke-width:13;stroke-linecap:round;flex:0 0 auto}
-.status .gl.x{stroke:var(--mark-x)}
-.status .gl.o{stroke:var(--mark-o)}
+.status .gl.s0{stroke:var(--mark-0)}
+.status .gl.s1{stroke:var(--mark-1)}
+.status .gl.s2{stroke:var(--mark-2)}
+.status .gl.s3{stroke:var(--mark-3)}
+.status .gl.s2,.status .gl.s3{fill:none}
 .status.done{font-size:21px;font-weight:800}
 .status.done .gl{width:32px;height:32px}
 .status.done{animation:pop .34s cubic-bezier(.2,.9,.3,1) both}
@@ -315,6 +386,14 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 <body>
 <button class="themebtn" id="btnTheme" aria-label="Switch theme" title="Switch theme"></button>
 
+<div class="veil hidden" id="howVeil" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="sheet">
+    <h3 id="howTitle">How to win</h3>
+    <div id="howBody"></div>
+    <button class="btn primary" id="btnHowClose">Got it</button>
+  </div>
+</div>
+
 <div class="veil hidden" id="veil" role="dialog" aria-modal="true" aria-labelledby="veilTitle">
   <div class="modal">
     <h3 id="veilTitle">End this game?</h3>
@@ -334,12 +413,40 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
     </div>
 
     <div class="card">
-      <p>Play solo, or create a room and join with friends to play together.</p>
+      <p>Play solo, pass one phone around, or open a room and play with friends.</p>
+
+      <div class="opts">
+        <div class="optlbl">Board</div>
+        <div class="picker sizes" id="pickBoard">
+          <button data-v="3" class="on"><b>3×3</b></button>
+          <button data-v="4"><b>4×4</b></button>
+          <button data-v="5"><b>5×5</b></button>
+          <button data-v="6"><b>6×6</b></button>
+          <button data-v="7"><b>7×7</b></button>
+          <button data-v="8"><b>8×8</b></button>
+          <button data-v="9"><b>9×9</b></button>
+          <button data-v="10"><b>10×10</b></button>
+        </div>
+        <div class="optlbl">Rule <button class="howto" id="btnHow" type="button">how to win</button></div>
+        <div class="picker three" id="pickRule">
+          <button data-v="r3" class="on"><b>3×</b><small>in a row</small></button>
+          <button data-v="r4"><b>4×</b><small>in a row</small></button>
+          <button data-v="rk"><b>4× □</b><small>square &amp; k-map</small></button>
+        </div>
+        <div class="optlbl">Players</div>
+        <div class="seg" id="pickPlayers">
+          <button data-v="2" class="on">2</button>
+          <button data-v="3">3</button>
+          <button data-v="4">4</button>
+        </div>
+      </div>
+
       <input class="field" id="nameIn" maxlength="12" placeholder="Your name (optional)" autocomplete="nickname">
       <button class="btn primary" id="btnCreate">Start a room</button>
       <button class="btn violet" id="btnJoinScreen">Join with a code</button>
       <div class="rule"><span>or</span></div>
       <button class="btn green" id="btnLocal">Play with Bot</button>
+      <button class="btn red" id="btnPass">Play on this phone</button>
     </div>
     <div class="note">Made with <span class="heart">❤</span> by Subho</div>
   </section>
@@ -393,11 +500,7 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
       <button class="iconbtn" id="btnSound" title="Sound">🔊</button>
     </div>
 
-    <div class="score">
-      <div class="side x" id="sideX"><div class="who" id="nameX">You</div><div class="num" id="scoreX">0</div></div>
-      <div class="draws">Draws<b id="scoreD">0</b></div>
-      <div class="side o" id="sideO"><div class="who" id="nameO">Friend</div><div class="num" id="scoreO">0</div></div>
-    </div>
+    <div class="score p2" id="score"></div>
 
     <div class="status" id="status"></div>
 
@@ -450,17 +553,111 @@ function applyTheme(t){
 })();
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I O 0 1
 const PEER_PREFIX = "trio5x-";
-const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 
-let peer = null, conn = null;
-let isHost = false, isLocal = false, isBot = false, mySymbol = "X";
-let myName = "", oppName = "";
+/* ═══ VARIANTS ══════════════════════════════════════════════ */
+const SYM = ["X","O","T","S"];
+const RULES = {
+  r3:{ len:3, kmap:false, label:"three in a row", short:"3 in a row" },
+  r4:{ len:4, kmap:false, label:"four in a row", short:"4 in a row" },
+  rk:{ len:4, kmap:true,  label:"four in a pattern", short:"4 · square & wrap" }
+};
+const SIZES = [3,4,5,6,7,8,9,10];
+const vkey = (n, rule) => String(n) + rule;
+const vinfo = v => {
+  const m = /^(\d+)(r\w+)$/.exec(v) || [];
+  const n = +m[1] || 3, rule = m[2] || "r3", R = RULES[rule] || RULES.r3;
+  return { n, rule, len:R.len, kmap:R.kmap,
+           max: n === 3 ? 2 : n === 4 ? 3 : 4,
+           label: n + "×" + n + " · " + R.label };
+};
+/* a rule only makes sense if the run fits, and wrapping needs a 4-wide grid */
+const ruleOK = (n, rule) => {
+  const R = RULES[rule];
+  if(R.len > n) return false;
+  if(R.kmap && n < 4) return false;
+  return true;
+};
+let boardSize = 3, ruleKey = "r3", wantPlayers = 2;
+let variant = "3r3";
+
+/* every winning shape for a variant, worked out once and cached */
+const patCache = {};
+function patterns(v){
+  if(patCache[v]) return patCache[v];
+  const M = vinfo(v), N = M.n, L = M.len, out = [], seen = {};
+  const at = (r,c) => r*N + c;
+  const add = a => {
+    const k = a.slice().sort((x,y)=>x-y).join(",");
+    if(!seen[k]){ seen[k] = 1; out.push(a.slice().sort((x,y)=>x-y)); }
+  };
+  if(M.kmap){
+    // rows and columns of four that wrap round the edges, like a Karnaugh map
+    for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+      add([0,1,2,3].map(k => at(r,(c+k)%N)));
+      add([0,1,2,3].map(k => at((r+k)%N,c)));
+    }
+    // two-by-two blocks, wrapping too — this is what makes the four corners count,
+    // and a pair on the left with a pair on the right
+    for(let r=0;r<N;r++) for(let c=0;c<N;c++)
+      add([at(r,c), at(r,(c+1)%N), at((r+1)%N,c), at((r+1)%N,(c+1)%N)]);
+    // straight diagonals of four, no wrapping
+    for(let r=0;r+3<N;r++) for(let c=0;c+3<N;c++){
+      add([0,1,2,3].map(k => at(r+k,c+k)));
+      add([0,1,2,3].map(k => at(r+k,c+3-k)));
+    }
+  }else{
+    for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+      if(c+L<=N) add(Array.from({length:L},(_,k)=>at(r,c+k)));
+      if(r+L<=N) add(Array.from({length:L},(_,k)=>at(r+k,c)));
+      if(r+L<=N && c+L<=N) add(Array.from({length:L},(_,k)=>at(r+k,c+k)));
+      if(r+L<=N && c-L+1>=0) add(Array.from({length:L},(_,k)=>at(r+k,c-k)));
+    }
+  }
+  patCache[v] = out;
+  return out;
+}
+const throughCache = {};
+function through(v, cell){
+  const key = v + ":" + cell;
+  if(throughCache[key]) return throughCache[key];
+  return throughCache[key] = patterns(v).filter(p => p.indexOf(cell) >= 0);
+}
+function winAt(board, cell, seat, v){
+  for(const p of through(v, cell)) if(p.every(i => board[i] === seat)) return p;
+  return null;
+}
+/* a straight run can be struck through; a block or a corner group can't */
+function isRun(p, n){
+  const r = p.map(i => (i/n|0)), c = p.map(i => i%n);
+  const same = a => a.every(x => x === a[0]);
+  const runs = a => { const s = a.slice().sort((x,y)=>x-y); return s.every((x,i)=> i===0 || x === s[i-1]+1); };
+  if(same(r) && runs(c)) return true;
+  if(same(c) && runs(r)) return true;
+  const rs = r.slice().sort((x,y)=>x-y), cs = c.slice().sort((x,y)=>x-y);
+  if(runs(rs) && runs(cs)){
+    const asc = p.slice().sort((x,y)=>x-y);
+    const d1 = asc.every((x,i)=> i===0 || x === asc[i-1]+n+1);
+    const d2 = asc.every((x,i)=> i===0 || x === asc[i-1]+n-1);
+    return d1 || d2;
+  }
+  return false;
+}
+
+let peer = null, conn = null, conns = [];
+let isHost = false, isLocal = false, isBot = false, mySeat = 0;
+let myName = "", seatNames = ["","","",""];
 let soundOn = true, joinTimer = null, roomCode = "";
 
 let G = null; // authoritative game state
 
-function freshGame(starter = "X"){
-  return { board:Array(9).fill(""), turn:starter, starter, over:null, scores:{X:0,O:0,D:0} };
+function freshGame(v, np, starter){
+  const M = vinfo(v);
+  return {
+    v, n:M.n, np, kmap:M.kmap, len:M.len,
+    board:Array(M.n*M.n).fill(-1),
+    turn: starter||0, starter: starter||0,
+    over:null, scores:[0,0,0,0], draws:0
+  };
 }
 
 /* ── screens ─────────────────────────────────────────────── */
@@ -528,10 +725,14 @@ let myCode = "";
 /* ═══ HOSTING ═══════════════════════════════════════════════ */
 async function hostRoom(opts){
   opts = opts || {};
-  isHost = true; isLocal = false; isBot = false; mySymbol = "X";
+  isHost = true; isLocal = false; isBot = false; mySeat = 0;
+  conns = [];
   myName = opts.state ? myName : ($("#nameIn").value.trim() || "You");
-  oppName = "Friend";
-  G = opts.state || freshGame("X");
+  const v  = opts.v  || vkey(boardSize, ruleKey);
+  const np = opts.np || wantPlayers;
+  seatNames = ["","","",""];
+  seatNames[0] = myName;
+  G = opts.state || freshGame(v, np, 0);
   show("s-host");
   $("#hostErr").classList.add("hidden");
   $("#codeOut").textContent = "····";
@@ -549,17 +750,17 @@ async function hostRoom(opts){
     peer.on("open", () => {
       roomCode = myCode;
       $("#codeOut").textContent = myCode;
-      setStatus($("#hostDot"), $("#hostStatus"), "wait", "Waiting for your friend");
+      hostWaitText();
       $("#hostHint").textContent = opts.code && myCode !== opts.code
         ? "Your old code was still in use, so the room has a new one. Send this instead."
-        : "Keep this screen open. The game starts the moment they join.";
+        : "Keep this screen open. The game starts as soon as everyone is in.";
       history.replaceState(null, "", "?r=" + myCode);
       saveSession();
     });
 
     peer.on("connection", c => {
-      if(conn && conn.open){ c.close(); return; }   // room is full
-      wireConn(c);
+      if(conns.length >= G.np - 1){ try{ c.close(); }catch(e){} return; }  // room is full
+      hostWire(c);
     });
 
     peer.on("error", err => {
@@ -568,6 +769,11 @@ async function hostRoom(opts){
       hostFail("The room couldn't open. " + niceError(err));
     });
   })();
+}
+function hostWaitText(){
+  const need = G.np - 1, have = conns.length;
+  setStatus($("#hostDot"), $("#hostStatus"), "wait",
+    G.np === 2 ? "Waiting for your friend" : ("Waiting for players — " + (have+1) + " of " + G.np));
 }
 function hostFail(msg){
   setStatus($("#hostDot"), $("#hostStatus"), "dead", "Not connected");
@@ -580,10 +786,9 @@ async function joinRoom(code){
   code = (code || "").toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(code.length !== 4) return joinFail("A room code is exactly 4 characters.");
 
-  isHost = false; isLocal = false; isBot = false; mySymbol = "O";
+  isHost = false; isLocal = false; isBot = false;
   roomCode = code;
   myName = $("#nameIn").value.trim() || "You";
-  oppName = "Friend";
   $("#joinErr").classList.add("hidden");
   $("#btnJoin").disabled = true;
   setStatus($("#joinDot"), $("#joinStatus"), "wait", "Connecting…");
@@ -596,7 +801,7 @@ async function joinRoom(code){
 
   peer.on("open", () => {
     const c = peer.connect(PEER_PREFIX + code, { reliable:true });
-    wireConn(c);
+    guestWire(c);
     clearTimeout(joinTimer);
     joinTimer = setTimeout(() => {
       if(!conn || !conn.open) joinFail("No room found with code " + code + ". Check the code, or ask your friend to start a new room.");
@@ -625,47 +830,85 @@ function niceError(err){
   return "Try again in a moment.";
 }
 
-/* ═══ CONNECTION ════════════════════════════════════════════ */
-function wireConn(c){
-  conn = c;
-
+/* ═══ CONNECTIONS ═══════════════════════════════════════════
+   The host holds the board. Guests send moves and draw
+   whatever comes back. With three or four players the host
+   also relays chatter between guests.
+   ═══════════════════════════════════════════════════════════ */
+function hostWire(c){
   c.on("open", () => {
-    clearTimeout(joinTimer);
-    send({ t:"hello", name:myName });
-    if(isHost) send({ t:"state", g:G });
-    enterGame();
+    if(conns.length >= G.np - 1){ try{ c.close(); }catch(e){} return; }
+    c._seat = conns.length + 1;
+    conns.push(c);
+    try{ c.send({ t:"seat", seat:c._seat, np:G.np, v:G.v }); }catch(e){}
     sfx.join();
+    hostWaitText();
+    if(conns.length >= G.np - 1) startMatch();
+    else broadcastNames();
   });
-
   c.on("data", d => {
     if(!d || typeof d !== "object") return;
     if(d.t === "hello"){
-      oppName = (d.name || "Friend").slice(0,12);
-      paintNames();
+      seatNames[c._seat] = (d.name || ("Player " + (c._seat+1))).slice(0,12);
+      broadcastNames(); paintNames();
     }
-    else if(d.t === "state" && !isHost){
-      const old = G ? G.board.slice() : Array(9).fill("");
+    else if(d.t === "move") applyMove(d.i, c._seat);
+    else if(d.t === "again") startRound();
+    else if(d.t === "emote"){ flyEmote(d.e); relay({ t:"emote", e:d.e }, c); }
+  });
+  c.on("close", () => guestGone(c));
+  c.on("error", () => guestGone(c));
+}
+function guestWire(c){
+  conn = c;
+  c.on("open", () => {
+    clearTimeout(joinTimer);
+    try{ c.send({ t:"hello", name:myName }); }catch(e){}
+  });
+  c.on("data", d => {
+    if(!d || typeof d !== "object") return;
+    if(d.t === "seat"){
+      mySeat = d.seat;
+      setStatus($("#joinDot"), $("#joinStatus"), "wait",
+        d.np === 2 ? "Connected — starting" : "In the room — waiting for " + d.np + " players");
+    }
+    else if(d.t === "names"){ seatNames = d.names; paintNames(); }
+    else if(d.t === "start"){
+      G = d.g; seatNames = d.names;
+      enterGame(); sfx.join();
+    }
+    else if(d.t === "state"){
+      const old = G ? G.board.slice() : [];
       G = d.g;
       render();
-      const fresh = G.board.findIndex((v,i) => v && !old[i]);
-      if(fresh > -1 && G.board[fresh] !== mySymbol) sfx.opp();
+      const fresh = G.board.findIndex((v,i) => v > -1 && (old[i] === undefined || old[i] < 0));
+      if(fresh > -1 && G.board[fresh] !== mySeat) sfx.opp();
       announceIfOver();
     }
-    else if(d.t === "move" && isHost){
-      applyMove(d.i, "O");
-    }
-    else if(d.t === "again"){
-      if(isHost) startRound();
-    }
-    else if(d.t === "emote"){
-      flyEmote(d.e);
-    }
+    else if(d.t === "emote") flyEmote(d.e);
   });
-
-  c.on("close", () => dropped("Your friend left the game."));
+  c.on("close", () => dropped("The room closed."));
   c.on("error", () => dropped("The connection dropped."));
 }
-function send(msg){ if(conn && conn.open){ try{ conn.send(msg); }catch(e){} } }
+function guestGone(c){
+  conns = conns.filter(x => x !== c);
+  if(G && !G.over) dropped(seatNames[c._seat] ? seatNames[c._seat] + " left the game." : "A player left the game.");
+  hostWaitText();
+}
+function relay(msg, except){
+  conns.forEach(c => { if(c !== except && c.open){ try{ c.send(msg); }catch(e){} } });
+}
+function send(msg){
+  if(isHost) return relay(msg, null);
+  if(conn && conn.open){ try{ conn.send(msg); }catch(e){} }
+}
+function broadcastNames(){ if(isHost) relay({ t:"names", names:seatNames }, null); }
+function pushState(){ if(isHost && !isLocal) relay({ t:"state", g:G }, null); }
+function startMatch(){
+  broadcastNames();
+  relay({ t:"start", g:G, names:seatNames }, null);
+  enterGame();
+}
 
 function dropped(msg){
   setStatus($("#gameDot"), $("#gameStatus"), "dead", "Disconnected");
@@ -673,7 +916,7 @@ function dropped(msg){
   status.classList.remove("done");
   status.innerHTML = '<span class="alert">' + msg + "</span>";
   $("#btnAgain").classList.add("hidden");
-  conn = null;
+  if(!isHost) conn = null;
 }
 
 /* ═══ GAME FLOW ═════════════════════════════════════════════ */
@@ -681,192 +924,270 @@ function enterGame(){
   show("s-game");
   setStatus($("#gameDot"), $("#gameStatus"), "live",
     isBot ? "Playing the bot" : isLocal ? "Same device" : "Connected");
+  buildBoard();
   paintNames();
   render();
+  if(isBot && G && !G.over && G.turn !== 0) scheduleBot();
 }
-
-// what to call the other side, in prose
+function seatLabel(i){
+  if(isBot) return i === 0 ? "You" : (G.np > 2 ? "Bot " + i : "Bot");
+  if(isLocal) return "Player " + (i+1);
+  return seatNames[i] || ("Player " + (i+1));
+}
 function them(){
   if(isBot) return "Bot";
-  return (oppName && oppName !== "Friend") ? oppName : "Opponent";
+  return seatLabel(G ? G.turn : 1);
 }
-
 function paintNames(){
-  if(isBot){
-    $("#nameX").textContent = "You";
-    $("#nameO").textContent = "Bot";
-  }else if(isLocal){
-    $("#nameX").textContent = "Player X";
-    $("#nameO").textContent = "Player O";
+  if(!G) return;
+  const wrap = $("#score");
+  const side = i => '<div class="side s' + i + '" data-seat="' + i + '">'
+    + '<div class="who">' + GL[i] + '<span>' + esc(seatLabel(i)) + '</span></div>'
+    + '<div class="num">0</div></div>';
+  const draws = '<div class="draws">Draws<b id="scoreD">0</b></div>';
+  let h = "";
+  if(G.np === 2){
+    // draws sits between the two, so both boxes stay the same width
+    h = side(0) + draws + side(1);
   }else{
-    const meLeft = mySymbol === "X";
-    $("#nameX").textContent = meLeft ? myName : oppName;
-    $("#nameO").textContent = meLeft ? oppName : myName;
+    for(let i = 0; i < G.np; i++) h += side(i);
+    h += draws;
   }
+  wrap.className = "score p" + G.np;
+  wrap.innerHTML = h;
 }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 
 function startRound(){
-  const next = G.starter === "X" ? "O" : "X";
-  G = { board:Array(9).fill(""), turn:next, starter:next, over:null, scores:G.scores };
+  const next = (G.starter + 1) % G.np;
+  const g = freshGame(G.v, G.np, next);
+  g.scores = G.scores; g.draws = G.draws;
+  G = g;
   render();
-  if(!isLocal && isHost) send({ t:"state", g:G });
-  if(isBot && G.turn === "O") scheduleBot();
+  pushState();
+  if(isBot && G.turn !== 0) scheduleBot();
 }
 
 function cellClick(i){
   if(!G || G.over) return;
-  if(isBot) return G.turn === "X" ? applyMove(i, "X") : undefined;
+  if(G.board[i] > -1) return;
+  if(isBot) return G.turn === 0 ? applyMove(i, 0) : undefined;
   if(isLocal) return applyMove(i, G.turn);
-  if(G.turn !== mySymbol) return;
-  if(G.board[i]) return;
-  if(isHost) applyMove(i, "X");
+  if(G.turn !== mySeat) return;
+  if(isHost) applyMove(i, mySeat);
   else { send({ t:"move", i }); sfx.place(); }
 }
 
-function applyMove(i, symbol){
+function applyMove(i, seat){
   if(!G || G.over) return;
-  if(G.turn !== symbol || G.board[i]) return;
+  if(G.turn !== seat || G.board[i] > -1) return;
 
-  G.board[i] = symbol;
-  const win = LINES.find(l => l.every(k => G.board[k] === symbol));
-  if(win){
-    G.over = { winner:symbol, line:win };
-    G.scores[symbol]++;
-  }else if(G.board.every(Boolean)){
+  G.board[i] = seat;
+  const line = winAt(G.board, i, seat, G.v);
+  if(line){
+    G.over = { winner:seat, line };
+    G.scores[seat]++;
+  }else if(G.board.every(v => v > -1)){
     G.over = { winner:null, line:null };
-    G.scores.D++;
+    G.draws++;
   }else{
-    G.turn = symbol === "X" ? "O" : "X";
+    G.turn = (seat + 1) % G.np;
   }
 
   render();
-  if(symbol === mySymbol || (isLocal && !isBot)) sfx.place(); else sfx.opp();
-  if(!isLocal && isHost) send({ t:"state", g:G });
+  if(seat === mySeat || (isLocal && !isBot)) sfx.place(); else sfx.opp();
+  pushState();
   announceIfOver();
-  if(isBot && !G.over && G.turn === "O") scheduleBot();
+  if(isBot && !G.over && G.turn !== 0) scheduleBot();
 }
 
 function announceIfOver(){
   if(!G.over) return;
   if(G.over.winner === null) sfx.draw();
   else if(isLocal && !isBot) sfx.win();
-  else if(G.over.winner === mySymbol) sfx.win();
+  else if(G.over.winner === mySeat) sfx.win();
   else sfx.lose();
 }
 
 /* ═══ BOT ═══════════════════════════════════════════════════
-   Perfect minimax, with a small slip chance so it's beatable.
+   Perfect play on the little board, a threat-counting
+   heuristic on the big ones.
    ═══════════════════════════════════════════════════════════ */
 const pick = a => a[Math.floor(Math.random()*a.length)];
 
-function outcome(bd){
-  for(const [a,b,c] of LINES) if(bd[a] && bd[a] === bd[b] && bd[a] === bd[c]) return bd[a];
-  return bd.every(Boolean) ? "D" : null;
+function outcome3(bd){
+  for(const p of patterns("t3")) if(bd[p[0]] > -1 && p.every(i => bd[i] === bd[p[0]])) return bd[p[0]];
+  return bd.every(v => v > -1) ? "D" : null;
 }
 function minimax(bd, turn, me, depth){
-  const o = outcome(bd);
-  if(o) return o === "D" ? 0 : (o === me ? 10 - depth : depth - 10);
-  const other = turn === "X" ? "O" : "X";
+  const o = outcome3(bd);
+  if(o !== null) return o === "D" ? 0 : (o === me ? 10 - depth : depth - 10);
+  const other = turn === 0 ? 1 : 0;
   let best = turn === me ? -Infinity : Infinity;
   for(let i = 0; i < 9; i++){
-    if(bd[i]) continue;
+    if(bd[i] > -1) continue;
     bd[i] = turn;
     const s = minimax(bd, other, me, depth + 1);
-    bd[i] = "";
+    bd[i] = -1;
     best = turn === me ? Math.max(best, s) : Math.min(best, s);
   }
   return best;
 }
-function bestMove(bd, me){
-  const other = me === "X" ? "O" : "X";
+function bestMove3(bd, me){
+  const other = me === 0 ? 1 : 0;
   let best = -Infinity, picks = [];
   for(let i = 0; i < 9; i++){
-    if(bd[i]) continue;
+    if(bd[i] > -1) continue;
     bd[i] = me;
     const s = minimax(bd, other, me, 0);
-    bd[i] = "";
+    bd[i] = -1;
     if(s > best){ best = s; picks = [i]; }
     else if(s === best) picks.push(i);
   }
   return pick(picks);
+}
+function wouldWin(i, seat){
+  G.board[i] = seat;
+  const w = !!winAt(G.board, i, seat, G.v);
+  G.board[i] = -1;
+  return w;
+}
+function bigMove(me){
+  const open = [];
+  G.board.forEach((v,i) => { if(v < 0) open.push(i); });
+  if(!open.length) return -1;
+  for(const i of open) if(wouldWin(i, me)) return i;                    // take it
+  for(let k = 1; k < G.np; k++){                                        // block, nearest threat first
+    const op = (me + k) % G.np;
+    for(const i of open) if(wouldWin(i, op)) return i;
+  }
+  const all = patterns(G.v), N = G.n;
+  let best = open[0], bs = -Infinity;
+  for(const i of open){
+    let s = 0;
+    for(const p of all){
+      if(p.indexOf(i) < 0) continue;
+      let mine = 0, theirs = 0;
+      for(const c of p){ const v = G.board[c]; if(v < 0) continue; if(v === me) mine++; else theirs++; }
+      if(mine && theirs) continue;                                      // that shape is dead
+      if(theirs) s += [1,4,14][Math.min(theirs,3)-1];
+      else s += [2,9,40][Math.min(mine+1,3)-1];
+    }
+    const r = i/N|0, c = i%N;
+    s += (N-1 - Math.abs(2*r-(N-1)) - Math.abs(2*c-(N-1))) * .6;        // the middle is worth a little
+    s += Math.random()*4;
+    if(s > bs){ bs = s; best = i; }
+  }
+  return best;
 }
 
 let botTimer = null;
 function scheduleBot(){
   clearTimeout(botTimer);
   botTimer = setTimeout(() => {
-    if(!isBot || !G || G.over || G.turn !== "O") return;
-    const open = G.board.map((v,i) => v ? -1 : i).filter(i => i > -1);
+    if(!isBot || !G || G.over || G.turn === 0) return;
+    const me = G.turn;
+    const open = G.board.map((v,i) => v > -1 ? -1 : i).filter(i => i > -1);
     if(!open.length) return;
     const slip = open.length > 1 && Math.random() < .15;   // leaves room to win
-    applyMove(slip ? pick(open) : bestMove(G.board.slice(), "O"), "O");
+    let move;
+    if(slip) move = pick(open);
+    else if(G.v === "t3" && G.np === 2) move = bestMove3(G.board.slice(), me);
+    else move = bigMove(me);
+    applyMove(move, me);
   }, 380 + Math.random()*400);
 }
 
 /* ═══ RENDER ════════════════════════════════════════════════ */
 const boardEl = $("#board");
-for(let i = 0; i < 9; i++){
-  const b = document.createElement("button");
-  b.className = "cell";
-  b.dataset.i = i;
-  b.setAttribute("aria-label", "Square " + (i+1));
-  b.addEventListener("click", () => cellClick(i));
-  boardEl.appendChild(b);
+let builtFor = 0;
+function buildBoard(){
+  const n = G ? G.n : 3;
+  if(builtFor === n) return;
+  builtFor = n;
+  boardEl.innerHTML = "";
+  boardEl.style.gridTemplateColumns = "repeat(" + n + ",1fr)";
+  boardEl.style.gridTemplateRows = "repeat(" + n + ",1fr)";
+  boardEl.classList.toggle("big", n > 3);
+  boardEl.classList.toggle("huge", n > 5);
+  boardEl.classList.toggle("vast", n > 8);
+  for(let i = 0; i < n*n; i++){
+    const b = document.createElement("button");
+    b.className = "cell";
+    b.dataset.i = i;
+    b.setAttribute("aria-label", "Square " + (i+1));
+    b.addEventListener("click", () => cellClick(i));
+    boardEl.appendChild(b);
+  }
 }
 
-const X_SVG = '<svg class="mark x" viewBox="0 0 100 100" aria-hidden="true">'
-  + '<line class="ink" style="--len:80" x1="22" y1="22" x2="78" y2="78"/>'
-  + '<line class="ink" style="--len:80" x1="78" y1="22" x2="22" y2="78"/></svg>';
-const O_SVG = '<svg class="mark o" viewBox="0 0 100 100" aria-hidden="true">'
-  + '<circle class="ink" style="--len:176" cx="50" cy="50" r="28"/></svg>';
-
-// small inline mark used in the status line
-const glyph = s => s === "X"
-  ? '<svg class="gl x" viewBox="0 0 100 100" role="img" aria-label="X"><line x1="24" y1="24" x2="76" y2="76"/><line x1="76" y1="24" x2="24" y2="76"/></svg>'
-  : '<svg class="gl o" viewBox="0 0 100 100" role="img" aria-label="O"><circle cx="50" cy="50" r="27"/></svg>';
+const MARK = [
+  '<svg class="mark s0" viewBox="0 0 100 100" aria-hidden="true">'
+   + '<line class="ink" style="--len:80" x1="22" y1="22" x2="78" y2="78"/>'
+   + '<line class="ink" style="--len:80" x1="78" y1="22" x2="22" y2="78"/></svg>',
+  '<svg class="mark s1" viewBox="0 0 100 100" aria-hidden="true">'
+   + '<circle class="ink" style="--len:176" cx="50" cy="50" r="28"/></svg>',
+  '<svg class="mark s2" viewBox="0 0 100 100" aria-hidden="true">'
+   + '<path class="ink" style="--len:200" d="M50 20 L78 76 L22 76 Z"/></svg>',
+  '<svg class="mark s3" viewBox="0 0 100 100" aria-hidden="true">'
+   + '<path class="ink" style="--len:200" d="M26 26 H74 V74 H26 Z"/></svg>'
+];
+const GL = [
+  '<svg class="gl s0" viewBox="0 0 100 100" aria-hidden="true"><line x1="24" y1="24" x2="76" y2="76"/><line x1="76" y1="24" x2="24" y2="76"/></svg>',
+  '<svg class="gl s1" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="27"/></svg>',
+  '<svg class="gl s2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 22 L76 74 L24 74 Z"/></svg>',
+  '<svg class="gl s3" viewBox="0 0 100 100" aria-hidden="true"><path d="M27 27 H73 V73 H27 Z"/></svg>'
+];
+const glyph = s => GL[s] || "";
 
 function render(){
   if(!G) return;
-  const myTurn = isBot ? G.turn === "X" : isLocal ? true : (G.turn === mySymbol && conn);
+  buildBoard();
+  const myTurn = isBot ? G.turn === 0 : isLocal ? true : (G.turn === mySeat && (isHost || conn));
   const cells = boardEl.children;
-  const active = !G.over && (isLocal || conn);
-  boardEl.classList.toggle("turn-x", G.turn === "X");
-  boardEl.classList.toggle("turn-o", G.turn === "O");
-  boardEl.classList.toggle("live", active && myTurn);
-  boardEl.classList.toggle("locked", active && !myTurn);
+  const live = !G.over && (isLocal || isHost || conn);
+  for(let s = 0; s < 4; s++) boardEl.classList.toggle("turn-" + s, G.turn === s);
+  boardEl.classList.toggle("live", live && myTurn);
+  boardEl.classList.toggle("locked", live && !myTurn);
 
-  for(let i = 0; i < 9; i++){
+  for(let i = 0; i < G.board.length; i++){
     const c = cells[i], v = G.board[i];
-    if(c.dataset.v !== v){
-      c.innerHTML = v === "X" ? X_SVG : v === "O" ? O_SVG : "";
-      c.dataset.v = v;
+    if(c.dataset.v !== String(v)){
+      c.innerHTML = v > -1 ? MARK[v] : "";
+      c.dataset.v = String(v);
     }
-    const open = !v && !G.over;
+    const open = v < 0 && !G.over;
     c.classList.toggle("open", open);
     c.classList.toggle("hot", open && myTurn);
-    c.classList.toggle("dim", !!(G.over && G.over.line && v && !G.over.line.includes(i)));
+    const won = !!(G.over && G.over.line && G.over.line.indexOf(i) >= 0);
+    c.classList.toggle("won", won);
+    c.classList.toggle("dim", !!(G.over && G.over.line && v > -1 && !won));
     c.disabled = !open || !myTurn;
   }
 
   // scoreboard
-  $("#scoreX").textContent = G.scores.X;
-  $("#scoreO").textContent = G.scores.O;
-  $("#scoreD").textContent = G.scores.D;
-  $("#sideX").classList.toggle("turn", !G.over && G.turn === "X");
-  $("#sideO").classList.toggle("turn", !G.over && G.turn === "O");
+  const sides = $("#score").querySelectorAll(".side");
+  sides.forEach(el => {
+    const s = +el.dataset.seat;
+    el.querySelector(".num").textContent = G.scores[s];
+    el.querySelector(".who span").textContent = seatLabel(s);
+    el.classList.toggle("turn", !G.over && G.turn === s);
+  });
+  const dEl = $("#scoreD"); if(dEl) dEl.textContent = G.draws;
 
-  // strike-through
+  // strike-through, only where the shape is actually a straight run
   const strike = $("#strike");
-  if(G.over && G.over.line){
-    const [a,,c2] = G.over.line;
-    const pt = k => ({ x:((k%3)+.5)/3*100, y:((k/3|0)+.5)/3*100 });
-    const p1 = pt(a), p2 = pt(c2);
+  if(G.over && G.over.line && isRun(G.over.line, G.n)){
+    const line = G.over.line.slice().sort((a,b)=>a-b);
+    const a = line[0], b = line[line.length-1];
+    const pt = k => ({ x:((k%G.n)+.5)/G.n*100, y:((k/G.n|0)+.5)/G.n*100 });
+    const p1 = pt(a), p2 = pt(b);
     const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx,dy) || 1;
-    const ex = dx/len*7, ey = dy/len*7;
+    const ex = dx/len*6, ey = dy/len*6;
     const L = $("#strikeLine");
     L.setAttribute("x1", p1.x - ex); L.setAttribute("y1", p1.y - ey);
     L.setAttribute("x2", p2.x + ex); L.setAttribute("y2", p2.y + ey);
-    L.style.stroke = G.over.winner === "X" ? "var(--mark-x)" : "var(--mark-o)";
+    L.style.stroke = "var(--mark-" + G.over.winner + ")";
     strike.classList.remove("hidden");
   }else{
     strike.classList.add("hidden");
@@ -874,23 +1195,24 @@ function render(){
 
   saveSession();
 
-  // status: turn or result, always in the same spot
   const status = $("#status"), again = $("#btnAgain");
   status.classList.toggle("done", !!G.over);
 
   if(G.over){
     again.classList.remove("hidden");
-    const g = G.over.winner && glyph(G.over.winner);
     if(G.over.winner === null) status.innerHTML = '<span>Draw</span>';
-    else if(isLocal && !isBot) status.innerHTML = g + "<span>wins</span>";
-    else if(G.over.winner === mySymbol) status.innerHTML = g + "<span>You win</span>";
-    else status.innerHTML = g + "<span>" + them() + " wins</span>";
+    else{
+      const g = glyph(G.over.winner);
+      if(isLocal && !isBot) status.innerHTML = g + "<span>" + esc(seatLabel(G.over.winner)) + " wins</span>";
+      else if(G.over.winner === mySeat) status.innerHTML = g + "<span>You win</span>";
+      else status.innerHTML = g + "<span>" + esc(seatLabel(G.over.winner)) + " wins</span>";
+    }
   }else{
     again.classList.add("hidden");
-    if(!isLocal && !conn) status.innerHTML = '<span class="alert">Waiting to reconnect…</span>';
-    else if(isLocal && !isBot) status.innerHTML = glyph(G.turn) + "<span>" + G.turn + "'s turn</span>";
+    if(!isLocal && !isHost && !conn) status.innerHTML = '<span class="alert">Waiting to reconnect…</span>';
+    else if(isLocal && !isBot) status.innerHTML = glyph(G.turn) + "<span>" + esc(seatLabel(G.turn)) + "'s turn</span>";
     else if(myTurn) status.innerHTML = glyph(G.turn) + "<span>Your turn</span>";
-    else status.innerHTML = glyph(G.turn) + '<span class="quiet">' + them() + "'s turn</span>";
+    else status.innerHTML = glyph(G.turn) + '<span class="quiet">' + esc(seatLabel(G.turn)) + "'s turn</span>";
   }
 }
 
@@ -917,10 +1239,86 @@ $("#codeIn").addEventListener("input", e => {
   if(e.target.value.length === 4){ e.target.blur(); joinRoom(e.target.value); }
 });
 
+/* ── board and player pickers ── */
+function syncOptions(){
+  // rules that don't fit the board drop out
+  $("#pickRule").querySelectorAll("button").forEach(b => {
+    const ok = ruleOK(boardSize, b.dataset.v);
+    b.disabled = !ok;
+    if(!ok) b.classList.remove("on");
+  });
+  if(!ruleOK(boardSize, ruleKey)){
+    ruleKey = "r3";
+    $('#pickRule button[data-v="r3"]').classList.add("on");
+  }
+  if(!$("#pickRule").querySelector("button.on"))
+    $('#pickRule button[data-v="' + ruleKey + '"]').classList.add("on");
+  variant = vkey(boardSize, ruleKey);
+
+  const max = vinfo(variant).max;
+  $("#pickPlayers").querySelectorAll("button").forEach(b => {
+    const v = +b.dataset.v;
+    b.disabled = v > max;
+    if(b.disabled) b.classList.remove("on");
+  });
+  if(wantPlayers > max) wantPlayers = 2;
+  if(!$("#pickPlayers").querySelector("button.on"))
+    $('#pickPlayers button[data-v="' + wantPlayers + '"]').classList.add("on");
+}
+const syncPlayers = syncOptions;
+$("#pickBoard").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  $("#pickBoard").querySelectorAll("button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); boardSize = +b.dataset.v; syncOptions();
+});
+$("#pickRule").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b || b.disabled) return;
+  $("#pickRule").querySelectorAll("button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); ruleKey = b.dataset.v; syncOptions();
+});
+$("#pickPlayers").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b || b.disabled) return;
+  $("#pickPlayers").querySelectorAll("button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); wantPlayers = +b.dataset.v;
+});
+syncPlayers();
+
+/* ── how to win ── */
+function miniShape(n, on, cap){
+  let h = '<figure><span class="mini" style="grid-template-columns:repeat(' + n + ',1fr)">';
+  for(let i = 0; i < n*n; i++) h += '<i class="' + (on.indexOf(i) >= 0 ? "on" : "") + '"></i>';
+  return h + '</span><figcaption>' + cap + '</figcaption></figure>';
+}
+$("#btnHow").addEventListener("click", () => {
+  const M = vinfo(variant);
+  $("#howBody").innerHTML = M.kmap
+    ? '<p>Claim any <b>four squares</b> that make one of these shapes. The grid wraps at the edges '
+      + 'like a Karnaugh map, so the far left and far right are neighbours — and so are the top and bottom.</p>'
+      + '<div class="shapes">'
+      + miniShape(M.n,[0,1,2,3],"Row of four")
+      + miniShape(M.n,[0,1,M.n,M.n+1],"Two by two")
+      + miniShape(M.n,[0,M.n-1,M.n*(M.n-1),M.n*M.n-1],"Four corners")
+      + miniShape(M.n,[M.n,M.n*2-1,M.n*2,M.n*3-1],"Left and right")
+      + '</div>'
+      + '<p>Columns of four, wrapped rows and straight diagonals count as well.</p>'
+    : '<p>Take turns claiming squares. First to line up <b>' + M.len + ' in a row</b> — across, down or '
+      + 'diagonally — wins the round.</p><p>The 4×4 board takes up to three players, the 5×5 up to four.</p>';
+  $("#howVeil").classList.remove("hidden");
+});
+$("#btnHowClose").addEventListener("click", () => $("#howVeil").classList.add("hidden"));
+$("#howVeil").addEventListener("click", e => { if(e.target === $("#howVeil")) $("#howVeil").classList.add("hidden"); });
+
 $("#btnLocal").addEventListener("click", () => {
-  isLocal = true; isBot = true; isHost = true; conn = null;
-  mySymbol = "X";
-  G = freshGame("X");
+  isLocal = true; isBot = true; isHost = true; conn = null; conns = [];
+  mySeat = 0;
+  G = freshGame(variant, wantPlayers, 0);
+  enterGame();
+});
+
+$("#btnPass").addEventListener("click", () => {
+  isLocal = true; isBot = false; isHost = true; conn = null; conns = [];
+  mySeat = -1;                       // everyone at this phone takes their turn
+  G = freshGame(variant, wantPlayers, 0);
   enterGame();
 });
 
@@ -975,8 +1373,8 @@ veil.addEventListener("click", e => { if(e.target === veil) closeAsk(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !veil.classList.contains("hidden")) closeAsk(); });
 
 $("#btnLeave").addEventListener("click", () => {
-  const played = G && G.board.some(Boolean);
-  const scored = G && (G.scores.X || G.scores.O || G.scores.D);
+  const played = G && G.board.some(v => v > -1);
+  const scored = G && (G.scores.some(x => x) || G.draws);
   if(!played && !scored) return leave();
   askQuit(isBot
     ? "This match against the bot will be cleared, along with the score."
@@ -991,7 +1389,8 @@ document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click"
 function leave(){
   try{ if(conn) conn.close(); }catch(e){}
   try{ if(peer) peer.destroy(); }catch(e){}
-  conn = null; peer = null; isLocal = false; isBot = false; G = null;
+  try{ conns.forEach(c => c.close()); }catch(e){}
+  conn = null; conns = []; peer = null; isLocal = false; isBot = false; G = null;
   clearTimeout(joinTimer); clearTimeout(botTimer);
   clearSession();
   $("#btnAgain").textContent = "Play again";
@@ -1022,7 +1421,7 @@ function saveSession(){
     if(!G) return localStorage.removeItem(SKEY);
     localStorage.setItem(SKEY, JSON.stringify({
       mode: isBot ? "bot" : isLocal ? "local" : isHost ? "host" : "guest",
-      code: roomCode, name: myName, G, ts: Date.now()
+      code: roomCode, name: myName, seat: mySeat, names: seatNames, G, ts: Date.now()
     }));
   }catch(e){}
 }
@@ -1036,15 +1435,19 @@ function restoreSession(){
   myName = s.name || "You";
   $("#nameIn").value = s.name && s.name !== "You" ? s.name : "";
 
+  if(!s.G.board || !Array.isArray(s.G.board) || s.G.np === undefined){ clearSession(); return false; }
+  seatNames = s.names || ["","","",""];
+
   if(s.mode === "bot" || s.mode === "local"){
-    isLocal = true; isHost = true; isBot = s.mode === "bot"; conn = null;
-    mySymbol = "X"; G = s.G;
+    isLocal = true; isHost = true; isBot = s.mode === "bot"; conn = null; conns = [];
+    mySeat = isBot ? 0 : -1; G = s.G;
+    variant = G.v; wantPlayers = G.np;
+    boardSize = vinfo(G.v).n; ruleKey = vinfo(G.v).rule;
     enterGame();
-    if(isBot && !G.over && G.turn === "O") scheduleBot();
     return true;
   }
   if(s.mode === "host"){
-    hostRoom({ code: s.code, state: s.G });   // same code, scores intact
+    hostRoom({ code: s.code, state: s.G, v: s.G.v, np: s.G.np });   // same code, scores intact
     return true;
   }
   if(s.mode === "guest"){
